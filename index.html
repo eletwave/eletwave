@@ -22,8 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css?v=2997cce15d4a">
-    <link rel="stylesheet" href="./remote.css?v=0d3f1d934ef8">
+    <link rel="stylesheet" href="./styles.css?v=ae14a5a67462">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -122,6 +121,14 @@
             <a class="button button--ghost" href="https://wa.me/393930036372" target="_blank" rel="noopener noreferrer">
               WhatsApp
             </a>
+            <a class="button button--remote" href="./assistenza-remota/" hreflang="it">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 14v-3a9 9 0 0 1 18 0v6a4 4 0 0 1-4 4h-4"></path>
+                <rect x="3" y="11" width="4.5" height="7" rx="2"></rect>
+                <rect x="16.5" y="11" width="4.5" height="7" rx="2"></rect>
+              </svg>
+              <span data-i18n="cta.remote">Assistenza da remoto</span>
+            </a>
           </div>
         </div>
       </section>
@@ -192,17 +199,15 @@
               <span data-i18n="service.smart.body">Domotica, accessi, cancelli e gestione intelligente dei consumi.</span>
             </div>
           </article>
-        </div>
-      </section>
 
-      <section class="remote-band" id="remote" aria-labelledby="remote-title">
-        <div class="remote-wrap reveal">
-          <div>
-            <p class="eyebrow">Eletwave Remote</p>
-            <h2 id="remote-title" data-i18n="remote.title">Assistenza da remoto in tutta Italia.</h2>
-            <p data-i18n="remote.body">Ti aiutiamo a configurare Wi-Fi, domotica e dispositivi connessi in videochiamata, anche la sera.</p>
-          </div>
-          <a class="button button--primary" href="./assistenza-remota/" hreflang="it" data-i18n="remote.link">Servizi e prezzi</a>
+          <article class="service-card reveal" id="remote">
+            <img src="./assets/eletwave-assistenza-remota.jpg" alt="Tecnico in videochiamata sullo schermo di un portatile" data-i18n-alt="service.remote.alt" width="1120" height="701" loading="lazy" decoding="async">
+            <div>
+              <p data-i18n="service.remote.kicker">Supporto</p>
+              <h3><a href="./assistenza-remota/" hreflang="it" data-i18n="service.remote.title">Assistenza da remoto</a></h3>
+              <span data-i18n="service.remote.body">Ti guidiamo in videochiamata per configurare Wi-Fi, domotica e videocamere.</span>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -213,6 +218,7 @@
             <h2 data-i18n="territory.title">Friuli Venezia Giulia e Nord Est.</h2>
           </div>
           <p data-i18n="territory.body">Con sede a Romans d'Isonzo, in provincia di Gorizia. Operiamo principalmente in Friuli Venezia Giulia. Per interventi strutturati, installazioni complete o lavori programmati, valutiamo anche spostamenti fuori zona in base alle esigenze del cliente e al tipo di lavoro richiesto.</p>
+          <p class="territory__remote" data-i18n="territory.remote">Per l’assistenza da remoto ti seguiamo ovunque ti trovi.</p>
         </div>
       </section>
 

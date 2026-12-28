@@ -17,6 +17,14 @@ for (const [width, height] of [[320, 568], [390, 568], [390, 844], [768, 1024], 
     await expect(page.locator(".hero .button--primary")).toHaveCSS("background-color", "rgb(255, 255, 255)");
     await expect(page.locator(".hero .button--primary")).toHaveAttribute("href", "./preventivo.html");
     await expect(page.locator(".hero .button--ghost")).toHaveAttribute("href", "https://wa.me/393930036372");
+    const support = page.locator(".hero .button--remote");
+    await expect(support).toHaveAttribute("href", "./assistenza-remota/");
+    const box = await support.boundingBox();
+    for (const selector of [".button--primary", ".button--ghost"]) {
+      const firstRow = await page.locator(".hero " + selector).boundingBox();
+      expect(box.y).toBeGreaterThan(firstRow.y + firstRow.height);
+    }
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
     const overflow = await page.locator(".hero__content").evaluate(el => {
       const bounds = el.getBoundingClientRect();
       return [...el.querySelectorAll("h1, p, a")].some(child => {
