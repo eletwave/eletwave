@@ -58,7 +58,7 @@ async function review(page, path = paths.at(-1), notes) {
   await completeDetails(page, path);
   await contacts(page, notes);
   await page.locator("#next-step").click();
-  await expect(page.locator("#stage-title")).toHaveText("La tua richiesta, pronta da condividere.");
+  await expect(page.locator("#stage-title")).toHaveText("Controlla e invia la richiesta");
 }
 
 async function noOverflow(page) {
@@ -159,7 +159,7 @@ test("contact validation, review editing, branch changes and reset", async ({ pa
   await expect(page.locator("#reset-dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#reset-dialog")).toBeHidden();
-  await expect(page.locator("#stage-title")).toHaveText("La tua richiesta, pronta da condividere.");
+  await expect(page.locator("#stage-title")).toHaveText("Controlla e invia la richiesta");
   await page.locator("#restart").click();
   await page.locator('button[value="reset"]').click();
   await expect(page.locator("#stage-title")).toHaveText("Come possiamo aiutarti?");

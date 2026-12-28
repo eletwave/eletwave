@@ -1,72 +1,73 @@
-// One catalogue for the static price list and the guided quote.
+// One catalogue for the static service list and the guided quote.
 (function () {
   const groups = {
     smart: {
       label: "Domotica e smart home", icon: "house", body: "Home Assistant, luci e automazioni",
       example: "Es. Home Assistant su Raspberry Pi, 12 luci Zigbee",
       items: {
-        "home-assistant": ["Configurazione Home Assistant", 79],
-        dashboard: ["Dashboard personalizzata", 99],
-        automazioni: ["Creazione di automazioni", 39],
-        dispositivi: ["Integrazione di dispositivi smart", 29],
-        assistenti: ["Apple Home, Alexa o Google Home", 39],
-        zigbee: ["Configurazione Zigbee o Matter", 49],
-        integrazione: ["Fotovoltaico e consumi in Home Assistant", 69],
+        "home-assistant": "Configurazione Home Assistant",
+        dashboard: "Dashboard personalizzata",
+        automazioni: "Creazione di automazioni",
+        dispositivi: "Integrazione di dispositivi smart",
+        assistenti: "Apple Home, Alexa o Google Home",
+        zigbee: "Configurazione Zigbee o Matter",
+        integrazione: "Fotovoltaico e consumi in Home Assistant",
       },
     },
     internet: {
       label: "Wi-Fi e reti", icon: "wifi", body: "Router, UniFi, VPN e connessione",
       example: "Es. router TIM e due access point UniFi",
       items: {
-        wifi: ["Ottimizzazione Wi-Fi", 39],
-        router: ["Configurazione router", 39],
-        unifi: ["Configurazione UniFi", 69],
-        vpn: ["Configurazione VPN", 49],
-        gaming: ["Ottimizzazione della rete per il gaming", 39],
-        nas: ["Configurazione NAS e backup", 69],
-        connessione: ["Diagnosi della connessione", 29],
+        wifi: "Ottimizzazione Wi-Fi",
+        router: "Configurazione router",
+        unifi: "Configurazione UniFi",
+        vpn: "Configurazione VPN",
+        gaming: "Ottimizzazione della rete per il gaming",
+        nas: "Configurazione NAS e backup",
+        connessione: "Diagnosi della connessione",
       },
     },
     video: {
       label: "Videosorveglianza e accessi", icon: "shield-check", body: "App, registratori e videocitofoni",
       example: "Es. registratore Hikvision e 4 telecamere",
       items: {
-        telecamere: ["App per le telecamere", 29],
-        nvr: ["Configurazione del registratore NVR", 59],
-        notifiche: ["Notifiche intelligenti", 39],
-        videocitofono: ["Configurazione videocitofono smart", 39],
-        accesso: ["Accesso remoto sicuro", 49],
+        telecamere: "App per le telecamere",
+        nvr: "Configurazione del registratore NVR",
+        notifiche: "Notifiche intelligenti",
+        videocitofono: "Configurazione videocitofono smart",
+        accesso: "Accesso remoto sicuro",
       },
     },
     energia: {
       label: "Energia e mobilità", icon: "sun", body: "Fotovoltaico, consumi e wallbox",
       example: "Es. wallbox ABB e app su Android",
       items: {
-        solare: ["App di monitoraggio del fotovoltaico", 39],
-        consumi: ["Analisi dei consumi energetici", 49],
-        wallbox: ["Configurazione app wallbox", 39],
-        ricarica: ["Programmazione degli orari di ricarica", 29],
-        consulenza: ["Consulenza per scegliere il fotovoltaico", 69],
-        preventivo: ["Analisi di un preventivo ricevuto", 49],
+        solare: "App di monitoraggio del fotovoltaico",
+        consumi: "Analisi dei consumi energetici",
+        wallbox: "Configurazione app wallbox",
+        ricarica: "Programmazione degli orari di ricarica",
+        consulenza: "Consulenza per scegliere il fotovoltaico",
+        preventivo: "Analisi di un preventivo ricevuto",
       },
     },
     tecnologia: {
       label: "TV, audio e informatica", icon: "sliders-horizontal", body: "Streaming, computer e consigli per gli acquisti",
       example: "Es. Smart TV Sony e Apple TV 4K",
       items: {
-        streaming: ["Smart TV e streaming", 29],
-        apple: ["Apple TV e HomePod", 39],
-        audio: ["Audio multiroom", 49],
-        acquisto: ["Consulenza per un acquisto", 29],
-        computer: ["Assistenza informatica", 29],
+        streaming: "Smart TV e streaming",
+        apple: "Apple TV e HomePod",
+        audio: "Audio multiroom",
+        acquisto: "Consulenza per un acquisto",
+        computer: "Assistenza informatica",
       },
     },
     altro: {
       label: "Altro o non saprei", icon: "messages-square", body: "Descrivi il problema e lo valutiamo insieme",
       example: "Indica il dispositivo o il sistema, se lo conosci",
-      items: { altro: ["Richiesta personalizzata", null] },
+      items: { altro: "Richiesta personalizzata" },
     },
   };
-  if (typeof module !== "undefined") module.exports = groups;
-  else window.EletwaveRemote = groups;
+  const catalogue = { groups, startingPrice: "da 20 €" };
+  if (typeof module !== "undefined") module.exports = catalogue;
+  else window.EletwaveRemote = catalogue;
 })();

@@ -5,23 +5,29 @@
   const form = document.getElementById("quote-form");
   if (!data || !form) return;
   const { services } = data;
-  const remote = window.EletwaveRemote;
+  const { groups: remote, startingPrice } = window.EletwaveRemote;
+  const isQuick = () => state.service === "rapida";
+  const quickService = { label: "Richiesta rapida", icon: "messages-square" };
   const remoteService = { label: "Assistenza da remoto", icon: "wifi" };
   const isRemote = () => state.service === "remoto";
-  const serviceInfo = () => isRemote() ? remoteService : services[state.service];
-  const intents = { ...data.intents, ...remote };
+  const serviceInfo = () => isQuick() ? quickService : isRemote() ? remoteService : services[state.service];
+  const intents = { ...data.intents, ...remote, rapida: { label: "Richiesta libera" } };
   const branches = { ...data.branches };
+  branches.rapida = { subcategories: { rapida: {
+    label: "Da valutare insieme",
+    questions: [{ type: "textarea", key: "Descrizione", title: "Che cosa ti serve?",
+      body: "Descrivi il lavoro o il problema. Se serve un intervento sul posto, indica anche il comune. Non inserire password o codici di accesso.",
+      placeholder: "Es. Vorrei installare una wallbox nel mio garage a Treviso." }],
+  } } };
   for (const [id, group] of Object.entries(remote)) {
     const subcategories = {};
-    for (const [key, [label, price]] of Object.entries(group.items)) {
+    for (const [key, label] of Object.entries(group.items)) {
       subcategories[key] = {
-        label, price,
+        label,
         questions: [
           { type: "text", key: "Dispositivi", title: "Quali dispositivi o app usi?", placeholder: group.example,
             body: "Indica marca, modello e quantità, se li conosci. Non inserire password o codici di accesso." },
-          { type: "options", key: "Stato attuale", title: "Qual è la situazione attuale?",
-            options: ["Da acquistare o scegliere", "Già installato, da configurare", "Funziona, vorrei migliorarlo", "C’è un problema", "Non so"] },
-          { type: "textarea", key: "Descrizione", title: "Come possiamo aiutarti?", placeholder: "Descrivi il risultato che vuoi ottenere o il problema che riscontri.",
+          { type: "textarea", key: "Descrizione", title: "Che cosa vuoi configurare o risolvere?", placeholder: "Descrivi il risultato che vuoi ottenere o il problema che riscontri.",
             body: "Ci occupiamo di software e consulenza. Per guasti elettrici e interventi fisici serve un tecnico sul posto." },
           { type: "options", key: "Disponibilità", title: "Quando preferiresti l’appuntamento?",
             body: "È una preferenza. Concorderemo l’appuntamento dopo aver verificato la richiesta.",
@@ -31,7 +37,6 @@
     }
     branches[id] = { subcategories };
   }
-  const estimate = branch => branch.price ? "Da " + branch.price + " € IVA inclusa" : "Su preventivo";
 
   const stage = document.getElementById("quiz-stage");
   const nextButton = document.getElementById("next-step");
@@ -75,7 +80,16 @@
       '</span><svg class="icon choice__arrow" aria-hidden="true"><use href="./assets/quote-icons.svg#chevron-right"></use></svg></button>';
   }
 
+  function modeCard(value, photo, title, detail, note) {
+    return '<button class="mode-card" type="button" data-choice="' + value + '">' +
+      '<img src="./assets/' + photo + '" alt="">' +
+      '<span class="mode-copy"><strong>' + title + '</strong><span>' + detail + '</span>' +
+      '<small>' + note + '</small></span>' + icon("arrow-right") + '</button>';
+  }
+
   function renderProgress() {
+    document.body.dataset.view = state.view;
+    document.querySelector(".quote-steps").hidden = state.view === "mode";
     const current = stepIndex();
     document.querySelectorAll("#quote-steps li").forEach((item, index) => {
       if (index === current) item.setAttribute("aria-current", "step");
@@ -86,24 +100,24 @@
     document.getElementById("restart").hidden = !state.service;
     const service = serviceInfo();
     const branch = currentBranch();
-    const count = questions().filter(q => hasValue(state.answers[q.key])).length;
+    const count = questions().filter(q => hasValue(state.answers[q.key]) && state.answers[q.key] !== "Da definire").length;
     document.getElementById("request-summary").innerHTML = '<span class="aside-caption">La tua richiesta</span>' +
       (service ? '<div class="summary-line">' + icon(service.icon) + "<div><strong>" + escape(service.label) + "</strong>" +
-        (state.intent ? "<small>" + escape(intents[state.intent].label) + "</small>" : "") + "</div></div>" +
-        (branch ? "<p>" + escape(branch.label) + (isRemote() ? "<br>" + estimate(branch) : "") + "</p>" : "") +
-        (state.view !== "service" ? '<button type="button" class="text-link" data-action="edit-service">' + icon("pencil") + "Modifica intervento</button>" : "") +
-        (branch ? '<p class="summary-count">' + count + " di " + questions().length + " dettagli compilati</p>" : "") :
-        "<h3>Il tuo prossimo progetto<br>inizia da qui.</h3><p>Raccontaci cosa ti serve. Valuteremo insieme l'intervento e il preventivo.</p>") +
-      '<p class="summary-count">Nessun pagamento online.<br>La richiesta non è vincolante.</p>';
+        (state.intent && !isQuick() ? "<small>" + escape(intents[state.intent].label) + "</small>" : "") + "</div></div>" +
+        (branch && !isQuick() ? "<p>" + escape(branch.label) + "</p>" : "") +
+        (!isQuick() && state.view !== "service" && !(isRemote() && state.view === "intent") ? '<button type="button" class="text-link" data-action="edit-service">' + icon("pencil") + "Modifica intervento</button>" : "") +
+        (branch && !isQuick() ? '<p class="summary-count">' + count + " di " + questions().length + " dettagli compilati</p>" : "") :
+        "<h3>Intervento sul posto</h3><p>Friuli Venezia Giulia e Veneto</p>") +
+      '<p class="summary-count">Ti invieremo il preventivo dopo aver valutato la richiesta.</p>';
   }
 
   function renderSelection() {
     if (state.view === "mode") {
-      stage.innerHTML = heading("Come possiamo aiutarti?", "Scegli come ricevere assistenza. La richiesta è gratuita e non vincolante.") +
-        '<div class="choice-grid">' +
-        choice("posto", "Intervento sul posto", "Impianti, installazioni e riparazioni in Friuli Venezia Giulia e Veneto.", "house", false, "choice--service") +
-        choice("remoto", "Assistenza da remoto", "Configurazioni e consulenze ovunque ti trovi, anche la sera.", "wifi", false, "choice--service") +
-        '</div><a class="text-link skip-question" href="./assistenza-remota/">Servizi da remoto e prezzi ' + icon("arrow-right") + '</a>';
+      stage.innerHTML = heading("Come possiamo aiutarti?", "Scegli il tipo di intervento. La richiesta di preventivo è gratuita e senza impegno.") +
+        '<div class="mode-grid">' +
+        modeCard("posto", "eletwave-quadro-elettrico.jpg", "Intervento sul posto", "Installazioni, modifiche e riparazioni.", "Friuli Venezia Giulia e Veneto") +
+        modeCard("remoto", "eletwave-assistenza-remota.jpg", "Assistenza da remoto", "Configurazioni e consulenze in videochiamata.", "Ovunque · " + startingPrice + " IVA inclusa") +
+        '</div><div class="quick-path">Non sai quale scegliere? <button type="button" data-choice="rapida" class="text-link">Descrivi la richiesta' + icon("arrow-right") + '</button></div>';
     } else if (state.view === "service") {
       stage.innerHTML = heading("Di quale impianto hai bisogno?", "Un nuovo progetto, una modifica o un problema da risolvere.") +
         '<div class="choice-grid">' + Object.entries(services).map(([id, service]) =>
@@ -111,13 +125,14 @@
             "choice--service" + (id === "consiglio" ? " choice--advice" : ""))).join("") + "</div>";
     } else if (state.view === "intent") {
       stage.innerHTML = heading(isRemote() ? "Per cosa ti serve assistenza?" : "Che cosa vorresti fare?",
-        isRemote() ? "Ti aiutiamo in videochiamata o con una connessione temporanea che autorizzi tu." : "", serviceInfo().label) +
+        isRemote() ? "Scegli una categoria. Ti invieremo il prezzo dopo aver valutato la richiesta." : "", serviceInfo().label) +
         '<div class="choice-grid">' + Object.keys(isRemote() ? remote : services[state.service].routes).map(id =>
-          choice(id, intents[id].label, intents[id].body, intents[id].icon, state.intent === id)).join("") + "</div>";
+          choice(id, intents[id].label, intents[id].body, intents[id].icon, state.intent === id)).join("") + "</div>" +
+        (isRemote() ? '<a href="./assistenza-remota/#listino" class="text-link remote-catalogue" target="_blank" rel="noopener">Vedi tutti i servizi da remoto' + icon("arrow-right") + '</a>' : "");
     } else {
-      stage.innerHTML = heading("Quale intervento ti serve?", isRemote() ? "Prezzi di partenza. Confermiamo il costo prima dell’intervento." : "", serviceInfo().label + " · " + intents[state.intent].label) +
+      stage.innerHTML = heading("Quale intervento ti serve?", isRemote() ? "Seleziona il servizio più vicino alla tua esigenza." : "", serviceInfo().label + " · " + intents[state.intent].label) +
         '<div class="choice-grid choice-grid--answers">' + chosenRoutes().map(id =>
-          choice(id, branches[state.intent].subcategories[id].label, isRemote() ? estimate(branches[state.intent].subcategories[id]) : "", "", state.branch === id)).join("") + "</div>";
+          choice(id, branches[state.intent].subcategories[id].label, "", "", state.branch === id)).join("") + "</div>";
     }
   }
 
@@ -130,8 +145,8 @@
     stage.innerHTML = '<div class="detail-progress" aria-hidden="true"><span style="width:' +
       Math.round(state.index / questions().length * 100) + '%"></span></div>' +
       heading(q.title, upload ? "Potrai allegarli nella chat o nell'email, dopo aver aperto la richiesta." :
-        q.body || (multi ? "Puoi indicare più esigenze." : ""), "Dettaglio " + (state.index + 1) + " di " + questions().length + " · " +
-          (isRemote() ? currentBranch().label + " · " + estimate(currentBranch()) : serviceInfo().label));
+        q.body || (multi ? "Puoi indicare più esigenze." : ""), isQuick() ? quickService.label : "Dettaglio " + (state.index + 1) + " di " + questions().length + " · " +
+          (isRemote() ? currentBranch().label : serviceInfo().label));
 
     if (isText) {
       stage.innerHTML += '<label class="sr-only" for="question-input">' + escape(q.title) + "</label>" +
@@ -155,7 +170,7 @@
         (upload ? "Non ora" : "Non lo so / da definire") + "</button>";
     }
     nextButton.hidden = !multi && !isText;
-    nextButton.querySelector("span").textContent = state.editing ? "Salva risposta" : "Conferma";
+    nextButton.querySelector("span").textContent = state.editing ? "Salva risposta" : "Continua";
     nextButton.disabled = !hasValue(value);
   }
 
@@ -167,11 +182,13 @@
       '<p class="field-error" id="' + id + '-error" hidden></p></div>';
   }
 
+  const requiresCity = () => !isRemote() && !isQuick();
+
   function renderContact() {
-    stage.innerHTML = heading("Come possiamo ricontattarti?", isRemote() ? "Lascia il nome e almeno un recapito. Non condividere password o codici." : "Bastano il tuo nome, il comune dell'intervento e almeno un recapito.") +
+    stage.innerHTML = heading("Come possiamo ricontattarti?", requiresCity() ? "Indica nome e comune. Come recapito basta il telefono oppure l’email." : "Indica il nome e un recapito a scelta tra telefono ed email.") +
       '<div class="contact-fields">' +
-      field("name", "Nome e cognome", "text", "name", isRemote(), "Mario Rossi") +
-      (isRemote() ? "" : field("city", "Comune dell'intervento", "text", "address-level2", false, "Es. Gorizia")) +
+      field("name", "Nome e cognome", "text", "name", !requiresCity(), "Mario Rossi") +
+      (!requiresCity() ? "" : field("city", "Comune dell'intervento", "text", "address-level2", false, "Es. Gorizia")) +
       field("phone", "Telefono", "tel", "tel", false, "+39") +
       field("email", "Email", "email", "email", false, "nome@esempio.it") +
       '<div class="field field--full"><label for="notes">Vuoi aggiungere qualcosa? <span class="field-hint">(facoltativo)</span></label>' +
@@ -190,7 +207,7 @@
     const c = state.contact;
     const issues = {};
     if (c.name.trim().length < 2) issues.name = "Inserisci il tuo nome.";
-    if (!isRemote() && c.city.trim().length < 2) issues.city = "Indica il comune dell'intervento.";
+    if (requiresCity() && c.city.trim().length < 2) issues.city = "Indica il comune dell'intervento.";
     if (!c.phone.trim() && !c.email.trim()) {
       issues.phone = "Inserisci un telefono oppure un'email.";
       issues.email = "È sufficiente uno dei due recapiti.";
@@ -206,7 +223,7 @@
   function validateContact(focus = false) {
     const issues = contactIssues();
     for (const key of ["name", "city", "phone", "email", "consent"]) {
-      if (isRemote() && key === "city") continue;
+      if (!requiresCity() && key === "city") continue;
       const input = document.getElementById(key);
       const error = document.getElementById(key + "-error");
       input.setAttribute("aria-invalid", String(Boolean(issues[key])));
@@ -226,16 +243,14 @@
       "RICHIESTA PREVENTIVO ELETWAVE",
       "",
       "Servizio: " + serviceInfo().label,
-      "Richiesta: " + intents[state.intent].label,
-      "Intervento: " + currentBranch().label,
-      ...(isRemote() ? ["Prezzo indicativo: " + estimate(currentBranch())] : []),
+      ...(isQuick() ? [] : ["Richiesta: " + intents[state.intent].label, "Intervento: " + currentBranch().label]),
       "",
       "DETTAGLI",
       ...questions().map(q => (q.key === "Upload disponibili" ? "Foto o documenti disponibili" : q.key) + ": " + answerText(state.answers[q.key] || "Da definire")),
       "",
       "CONTATTI",
       "Nome: " + c.name.trim(),
-      ...(isRemote() ? [] : ["Comune: " + c.city.trim()]),
+      ...(requiresCity() ? ["Comune: " + c.city.trim()] : []),
       ...(c.phone.trim() ? ["Telefono: " + c.phone.trim()] : []),
       ...(c.email.trim() ? ["Email: " + c.email.trim()] : []),
       ...(c.notes.trim() ? ["", "Note: " + c.notes.trim()] : []),
@@ -257,22 +272,23 @@
     const email = emailBase + "&body=" + encodeURIComponent(message);
     const longWhatsapp = whatsapp.length > 7000;
     const longEmail = email.length > 1800;
-    stage.innerHTML = heading("La tua richiesta, pronta da condividere.", "Controlla i dettagli prima di aprire WhatsApp o email. L'invio avverrà dall'app che scegli.") +
-      '<section class="review-section"><div class="review-section__heading"><h3>Intervento</h3>' + editButton("edit-service", "Modifica intervento") + "</div>" +
+    stage.innerHTML = heading("Controlla e invia la richiesta", "Verifica i dati e scegli WhatsApp o email. Dovrai confermare l’invio nell’app.") +
+      (questions().length > 4 ? '<a href="#invio" class="text-link jump-send">Vai ai pulsanti di invio ' + icon("arrow-right") + '</a>' : "") +
+      '<section class="review-section"><div class="review-section__heading"><h3>' +
+      (isQuick() ? 'Richiesta rapida</h3></div>' :
+      'Intervento</h3>' + editButton("edit-service", "Modifica intervento") + "</div>" +
       '<div class="review-path">' + icon(serviceInfo().icon) + "<div><strong>" + escape(serviceInfo().label) +
-      "</strong><small>" + escape(intents[state.intent].label + " · " + currentBranch().label) + "</small></div></div>" +
-      (isRemote() ? '<div class="notice notice--info"><p><strong>' + estimate(currentBranch()) +
-        '</strong> · Verifichiamo la fattibilità e ti confermiamo prezzo e orario prima di procedere.</p></div>' : "") +
+      "</strong><small>" + escape(intents[state.intent].label + " · " + currentBranch().label) + "</small></div></div>") +
       '<dl class="review-list">' + questions().map((q, index) => '<div class="review-row"><dt>' +
         escape(q.key === "Upload disponibili" ? "Foto o documenti" : q.key) + "</dt><dd>" +
         escape(answerText(state.answers[q.key] || "Da definire")) + "</dd><dd>" + editButton("edit-answer", "Modifica: " + q.title, index) + "</dd></div>").join("") +
       '</dl></section><section class="review-section"><div class="review-section__heading"><h3>Contatti</h3>' +
       editButton("edit-contact", "Modifica contatti") + '</div><dl class="review-list">' +
-      Object.entries({ name: "Nome", city: "Comune", phone: "Telefono", email: "Email", notes: "Note" }).filter(([key]) => !(isRemote() && key === "city") && state.contact[key].trim()).map(([key, label]) =>
+      Object.entries({ name: "Nome", city: "Comune", phone: "Telefono", email: "Email", notes: "Note" }).filter(([key]) => (key !== "city" || requiresCity()) && state.contact[key].trim()).map(([key, label]) =>
         '<div class="review-row"><dt>' + label + "</dt><dd>" + escape(state.contact[key].trim()) + "</dd></div>").join("") + "</dl></section>" +
       (urgent() ? '<div class="notice"><p><strong>Hai indicato una richiesta urgente.</strong> Per verificare la disponibilità, chiamaci direttamente al <a href="tel:+393930036372">+39 393 003 6372</a>. Il modulo non garantisce un intervento immediato.</p></div>' : "") +
       (state.answers["Upload disponibili"] === "Sì" ? '<div class="notice notice--info"><p>' + icon("paperclip") + " Ricordati di aggiungere foto e documenti nella chat o nell'email.</p></div>" : "") +
-      '<section class="send-section"><h3>Come vuoi inviarla?</h3><p>Valuteremo la richiesta e ti ricontatteremo per i prossimi passi.</p>' +
+      '<section class="send-section" id="invio" tabindex="-1"><h3>Come vuoi inviarla?</h3><p>Ti invieremo il preventivo dopo aver valutato la richiesta.</p>' +
       (longWhatsapp || longEmail ? '<div class="notice" id="long-message-notice"><p>La richiesta supera lo spazio disponibile nel collegamento ' +
         (longWhatsapp ? "WhatsApp e email" : "email") + '. <strong>Copia il testo o scaricalo</strong>, poi incollalo o allegalo al messaggio ' +
         (longWhatsapp ? "nella chat o nell’email" : "nell’email") + " prima di inviare.</p></div>" : "") +
@@ -297,7 +313,9 @@
     if (focus) {
       stage.querySelector("h2").focus({ preventScroll: true });
       const top = stage.getBoundingClientRect().top;
-      if (top < 16 || window.scrollY > 180) stage.scrollIntoView({ block: "start" });
+      if (state.view === "mode" || top < 16 || window.scrollY > 120) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     }
   }
 
@@ -312,9 +330,13 @@
 
   function select(value) {
     if (state.view === "mode") {
-      if (!["posto", "remoto"].includes(value)) return;
-      state.service = value === "remoto" ? "remoto" : "";
-      state.view = isRemote() ? "intent" : "service";
+      if (!["posto", "remoto", "rapida"].includes(value)) return;
+      if (value === "rapida") {
+        Object.assign(state, { service: value, intent: value, branch: value, view: "questions" });
+      } else {
+        state.service = value === "remoto" ? "remoto" : "";
+        state.view = isRemote() ? "intent" : "service";
+      }
     } else if (state.view === "service") {
       if (!(value in services)) return;
       if (state.service !== value) {
@@ -371,7 +393,7 @@
       editSnapshot = null;
       state.editing = false;
       state.view = "review";
-    } else if (state.view === "service" || (state.view === "intent" && isRemote())) {
+    } else if (state.view === "service" || (state.view === "intent" && isRemote()) || (isQuick() && state.view === "questions")) {
       state = { ...blankState(), contact: state.contact };
     } else if (state.view === "intent") state.view = "service";
     else if (state.view === "branch") state.view = "intent";
@@ -518,7 +540,14 @@
   document.getElementById("year").textContent = new Date().getFullYear();
   // Only catalogue keys can preselect a service. Never read contact data from the URL.
   const query = new URLSearchParams(location.search);
-  if (query.get("modo") === "posto") state.view = "service";
+  if (query.get("modo") === "posto") {
+    const service = query.get("servizio");
+    state.view = "service";
+    if (Object.hasOwn(services, service) && service !== "consiglio") {
+      state.service = service;
+      state.view = "intent";
+    }
+  }
   if (query.get("modo") === "remoto") {
     state.service = "remoto";
     state.view = "intent";
@@ -532,6 +561,5 @@
   }
   render(false);
   document.getElementById("quote-workspace").hidden = false;
-  document.querySelector(".quote-steps").hidden = false;
   document.getElementById("load-error").hidden = true;
 })();
