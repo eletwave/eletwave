@@ -20,20 +20,18 @@
       placeholder: "Es. Vorrei installare una wallbox nel mio garage a Treviso." }],
   } } };
   for (const [id, group] of Object.entries(remote)) {
-    const subcategories = {};
+    const questions = [
+      { type: "textarea", key: "Descrizione", title: "Che cosa vuoi configurare o risolvere?",
+        body: "Indica anche il dispositivo o l’app, se li conosci. Non inserire password o codici di accesso.",
+        placeholder: "Es. " + group.example },
+      { type: "options", key: "Disponibilità", title: "Quando preferisci fare la videochiamata?",
+        body: "È solo una preferenza. Fisseremo l’appuntamento insieme se accetterai il preventivo.",
+        options: ["Mattina", "Pomeriggio", "Sera (18–21)", "Nessuna preferenza"] },
+    ];
+    // A topic is enough for a new request. Preserve specific services on saved links.
+    const subcategories = { generale: { label: "", questions } };
     for (const [key, label] of Object.entries(group.items)) {
-      subcategories[key] = {
-        label,
-        questions: [
-          { type: "text", key: "Dispositivi", title: "Quali dispositivi o app usi?", placeholder: group.example,
-            body: "Indica marca, modello e quantità, se li conosci. Non inserire password o codici di accesso." },
-          { type: "textarea", key: "Descrizione", title: "Che cosa vuoi configurare o risolvere?", placeholder: "Descrivi il risultato che vuoi ottenere o il problema che riscontri.",
-            body: "Ci occupiamo di software e consulenza. Per guasti elettrici e interventi fisici serve un tecnico sul posto." },
-          { type: "options", key: "Disponibilità", title: "Quando preferiresti l’appuntamento?",
-            body: "È una preferenza. Concorderemo l’appuntamento dopo aver verificato la richiesta.",
-            options: ["Mattina", "Pomeriggio", "Sera (18–21)", "Nessuna preferenza"] },
-        ],
-      };
+      subcategories[key] = { label, questions };
     }
     branches[id] = { subcategories };
   }
@@ -60,7 +58,7 @@
   const currentBranch = () => branches[state.intent]?.subcategories[state.branch];
   const questions = () => currentBranch()?.questions || [];
   const currentQuestion = () => questions()[state.index];
-  const chosenRoutes = () => isRemote() ? Object.keys(remote[state.intent].items) : services[state.service]?.routes[state.intent] || [];
+  const chosenRoutes = () => isRemote() ? ["generale"] : services[state.service]?.routes[state.intent] || [];
   const answerText = value => Array.isArray(value) ? value.join(", ") : String(value ?? "");
   const hasValue = value => Array.isArray(value) ? value.length > 0 : String(value ?? "").trim().length > 0;
   const exclusive = value => /^(non so\b|non saprei\b|nessun[oa]?\b|nessuno\b|niente\b|da definire\b)/i.test(value);
@@ -104,7 +102,7 @@
     document.getElementById("request-summary").innerHTML = '<span class="aside-caption">La tua richiesta</span>' +
       (service ? '<div class="summary-line">' + icon(service.icon) + "<div><strong>" + escape(service.label) + "</strong>" +
         (state.intent && !isQuick() ? "<small>" + escape(intents[state.intent].label) + "</small>" : "") + "</div></div>" +
-        (branch && !isQuick() ? "<p>" + escape(branch.label) + "</p>" : "") +
+        (branch?.label && !isQuick() ? "<p>" + escape(branch.label) + "</p>" : "") +
         (!isQuick() && state.view !== "service" && !(isRemote() && state.view === "intent") ? '<button type="button" class="text-link" data-action="edit-service">' + icon("pencil") + "Modifica intervento</button>" : "") +
         (branch && !isQuick() ? '<p class="summary-count">' + count + " di " + questions().length + " dettagli compilati</p>" : "") :
         "<h3>Intervento sul posto</h3><p>Friuli Venezia Giulia e Veneto</p>") +
@@ -113,10 +111,10 @@
 
   function renderSelection() {
     if (state.view === "mode") {
-      stage.innerHTML = heading("Come possiamo aiutarti?", "Scegli il tipo di intervento. La richiesta di preventivo è gratuita e senza impegno.") +
+      stage.innerHTML = heading("Come possiamo aiutarti?", "Scegli il servizio e invia la richiesta via WhatsApp o email. Ti risponderemo con un preventivo gratuito e senza impegno.") +
         '<div class="mode-grid">' +
         modeCard("posto", "eletwave-quadro-elettrico.jpg", "Intervento sul posto", "Installazioni, modifiche e riparazioni.", "Friuli Venezia Giulia e Veneto") +
-        modeCard("remoto", "eletwave-assistenza-remota.jpg", "Assistenza da remoto", "Configurazioni e consulenze in videochiamata.", "Ovunque · " + startingPrice + " IVA inclusa") +
+        modeCard("remoto", "eletwave-assistenza-remota.jpg", "Assistenza da remoto", "App, Wi-Fi e domotica in videochiamata.", "Ovunque · " + startingPrice + " IVA inclusa") +
         '</div><div class="quick-path">Non sai quale scegliere? <button type="button" data-choice="rapida" class="text-link">Descrivi la richiesta' + icon("arrow-right") + '</button></div>';
     } else if (state.view === "service") {
       stage.innerHTML = heading("Di quale impianto hai bisogno?", "Un nuovo progetto, una modifica o un problema da risolvere.") +
@@ -125,12 +123,11 @@
             "choice--service" + (id === "consiglio" ? " choice--advice" : ""))).join("") + "</div>";
     } else if (state.view === "intent") {
       stage.innerHTML = heading(isRemote() ? "Per cosa ti serve assistenza?" : "Che cosa vorresti fare?",
-        isRemote() ? "Scegli una categoria. Ti invieremo il prezzo dopo aver valutato la richiesta." : "", serviceInfo().label) +
+        isRemote() ? "Scegli un argomento. Nella prossima schermata potrai descrivere il problema." : "", serviceInfo().label) +
         '<div class="choice-grid">' + Object.keys(isRemote() ? remote : services[state.service].routes).map(id =>
-          choice(id, intents[id].label, intents[id].body, intents[id].icon, state.intent === id)).join("") + "</div>" +
-        (isRemote() ? '<a href="./assistenza-remota/#listino" class="text-link remote-catalogue" target="_blank" rel="noopener">Vedi tutti i servizi da remoto' + icon("arrow-right") + '</a>' : "");
+          choice(id, intents[id].label, intents[id].body, intents[id].icon, state.intent === id)).join("") + "</div>";
     } else {
-      stage.innerHTML = heading("Quale intervento ti serve?", isRemote() ? "Seleziona il servizio più vicino alla tua esigenza." : "", serviceInfo().label + " · " + intents[state.intent].label) +
+      stage.innerHTML = heading("Quale intervento ti serve?", "", serviceInfo().label + " · " + intents[state.intent].label) +
         '<div class="choice-grid choice-grid--answers">' + chosenRoutes().map(id =>
           choice(id, branches[state.intent].subcategories[id].label, "", "", state.branch === id)).join("") + "</div>";
     }
@@ -146,7 +143,7 @@
       Math.round(state.index / questions().length * 100) + '%"></span></div>' +
       heading(q.title, upload ? "Potrai allegarli nella chat o nell'email, dopo aver aperto la richiesta." :
         q.body || (multi ? "Puoi indicare più esigenze." : ""), isQuick() ? quickService.label : "Dettaglio " + (state.index + 1) + " di " + questions().length + " · " +
-          (isRemote() ? currentBranch().label : serviceInfo().label));
+          (isRemote() ? currentBranch().label || intents[state.intent].label : serviceInfo().label));
 
     if (isText) {
       stage.innerHTML += '<label class="sr-only" for="question-input">' + escape(q.title) + "</label>" +
@@ -243,7 +240,8 @@
       "RICHIESTA PREVENTIVO ELETWAVE",
       "",
       "Servizio: " + serviceInfo().label,
-      ...(isQuick() ? [] : ["Richiesta: " + intents[state.intent].label, "Intervento: " + currentBranch().label]),
+      ...(isQuick() ? [] : ["Richiesta: " + intents[state.intent].label]),
+      ...(!isQuick() && currentBranch().label ? ["Intervento: " + currentBranch().label] : []),
       "",
       "DETTAGLI",
       ...questions().map(q => (q.key === "Upload disponibili" ? "Foto o documenti disponibili" : q.key) + ": " + answerText(state.answers[q.key] || "Da definire")),
@@ -272,23 +270,24 @@
     const email = emailBase + "&body=" + encodeURIComponent(message);
     const longWhatsapp = whatsapp.length > 7000;
     const longEmail = email.length > 1800;
-    stage.innerHTML = heading("Controlla e invia la richiesta", "Verifica i dati e scegli WhatsApp o email. Dovrai confermare l’invio nell’app.") +
+    stage.innerHTML = heading("Controlla e invia la richiesta", "Puoi correggere i dati prima dell’invio. Ti risponderemo con il preventivo dopo aver valutato la richiesta.") +
       (questions().length > 4 ? '<a href="#invio" class="text-link jump-send">Vai ai pulsanti di invio ' + icon("arrow-right") + '</a>' : "") +
+      '<div class="review-grid"><div>' +
       '<section class="review-section"><div class="review-section__heading"><h3>' +
       (isQuick() ? 'Richiesta rapida</h3></div>' :
       'Intervento</h3>' + editButton("edit-service", "Modifica intervento") + "</div>" +
       '<div class="review-path">' + icon(serviceInfo().icon) + "<div><strong>" + escape(serviceInfo().label) +
-      "</strong><small>" + escape(intents[state.intent].label + " · " + currentBranch().label) + "</small></div></div>") +
+      "</strong><small>" + escape([intents[state.intent].label, currentBranch().label].filter(Boolean).join(" · ")) + "</small></div></div>") +
       '<dl class="review-list">' + questions().map((q, index) => '<div class="review-row"><dt>' +
         escape(q.key === "Upload disponibili" ? "Foto o documenti" : q.key) + "</dt><dd>" +
         escape(answerText(state.answers[q.key] || "Da definire")) + "</dd><dd>" + editButton("edit-answer", "Modifica: " + q.title, index) + "</dd></div>").join("") +
       '</dl></section><section class="review-section"><div class="review-section__heading"><h3>Contatti</h3>' +
       editButton("edit-contact", "Modifica contatti") + '</div><dl class="review-list">' +
       Object.entries({ name: "Nome", city: "Comune", phone: "Telefono", email: "Email", notes: "Note" }).filter(([key]) => (key !== "city" || requiresCity()) && state.contact[key].trim()).map(([key, label]) =>
-        '<div class="review-row"><dt>' + label + "</dt><dd>" + escape(state.contact[key].trim()) + "</dd></div>").join("") + "</dl></section>" +
+        '<div class="review-row"><dt>' + label + "</dt><dd>" + escape(state.contact[key].trim()) + "</dd></div>").join("") + "</dl></section></div>" +
+      '<section class="send-section" id="invio" tabindex="-1"><h3>Come vuoi inviarla?</h3><p>Apri il messaggio già pronto e conferma l’invio su WhatsApp o nella tua app di posta.</p>' +
       (urgent() ? '<div class="notice"><p><strong>Hai indicato una richiesta urgente.</strong> Per verificare la disponibilità, chiamaci direttamente al <a href="tel:+393930036372">+39 393 003 6372</a>. Il modulo non garantisce un intervento immediato.</p></div>' : "") +
       (state.answers["Upload disponibili"] === "Sì" ? '<div class="notice notice--info"><p>' + icon("paperclip") + " Ricordati di aggiungere foto e documenti nella chat o nell'email.</p></div>" : "") +
-      '<section class="send-section" id="invio" tabindex="-1"><h3>Come vuoi inviarla?</h3><p>Ti invieremo il preventivo dopo aver valutato la richiesta.</p>' +
       (longWhatsapp || longEmail ? '<div class="notice" id="long-message-notice"><p>La richiesta supera lo spazio disponibile nel collegamento ' +
         (longWhatsapp ? "WhatsApp e email" : "email") + '. <strong>Copia il testo o scaricalo</strong>, poi incollalo o allegalo al messaggio ' +
         (longWhatsapp ? "nella chat o nell’email" : "nell’email") + " prima di inviare.</p></div>" : "") +
@@ -298,7 +297,7 @@
       '<div class="export-actions"><button type="button" class="text-link" id="copy-request" data-action="copy">' + icon("copy") + 'Copia testo</button>' +
       '<button type="button" class="text-link" id="download-request" data-action="download">' + icon("download") + "Scarica richiesta</button></div>" +
       '<p class="send-status" id="send-status" role="status"></p><details class="preview" id="message-details"><summary>Testo completo della richiesta</summary>' +
-      '<label class="sr-only" for="message-preview">Testo da inviare</label><textarea id="message-preview" class="question-input" readonly>' + escape(message) + "</textarea></details></section>";
+      '<label class="sr-only" for="message-preview">Testo da inviare</label><textarea id="message-preview" class="question-input" readonly>' + escape(message) + "</textarea></details></section></div>";
   }
 
   function render(focus = true) {

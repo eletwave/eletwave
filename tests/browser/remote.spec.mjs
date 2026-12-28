@@ -12,14 +12,35 @@ for (const width of [320, 390, 1440]) {
     await page.goto("/");
     await page.locator("#remote img").click();
     await expect(page).toHaveURL(/\/assistenza-remota\/$/);
-    await page.locator("summary").first().click();
+    await expect(page.locator("details, summary, select, form, .remote-examples a, main button")).toHaveCount(0);
+    await expect(page.locator(".remote-rate")).toContainText("da 20 €");
+    expect((await page.locator("main").innerText()).match(/€/g)).toHaveLength(1);
+    const topics = Object.entries(groups).filter(([id]) => id !== "altro");
+    await expect(page.locator("[data-topic]")).toHaveCount(topics.length);
+    for (const [id, topic] of topics) {
+      const row = page.locator('[data-topic="' + id + '"]');
+      await expect(row.locator("h3")).toHaveText(topic.label);
+      const photo = row.locator("img");
+      await photo.scrollIntoViewIfNeeded();
+      await expect(photo).toHaveAttribute("alt", /.+/);
+      await expect.poll(() => photo.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    }
     await noOverflow(page);
-    await page.getByRole("link", { name: /Dashboard personalizzata/ }).click();
-    await expect(page.locator(".question-counter")).toContainText("Dashboard personalizzata");
+    const buttons = page.getByRole("link", { name: "Richiedi un preventivo" });
+    await expect(buttons).toHaveCount(2);
+    for (const button of await buttons.all()) await expect(button).toHaveAttribute("href", "../preventivo.html?modo=remoto");
+    await (width === 390 ? buttons.last() : buttons.first()).click();
+    await expect(page.locator("#stage-title")).toHaveText("Per cosa ti serve assistenza?");
+    await choose(page, "smart");
+    await expect(page.locator(".question-counter")).toContainText("Dettaglio 1 di 2 · Home Assistant e domotica");
+    await expect(page.locator("#question-input")).toHaveAttribute("placeholder", /Home Assistant/);
+    await expect(page.locator("#next-step")).toBeDisabled();
     await noOverflow(page);
-    await page.locator("#question-input").fill("Home Assistant");
+    await page.locator("#question-input").fill("Vorrei una vista per ogni stanza");
     await page.locator("#next-step").click();
-    await page.locator("#question-input").fill("Una vista per ogni stanza");
+    await expect(page.locator(".question-counter")).toContainText("Dettaglio 2 di 2");
+    await page.locator("#prev-step").click();
+    await expect(page.locator("#question-input")).toHaveValue("Vorrei una vista per ogni stanza");
     await page.locator("#next-step").click();
     await choose(page, "Sera (18–21)");
     await expect(page.locator("#city")).toHaveCount(0);
@@ -29,7 +50,10 @@ for (const width of [320, 390, 1440]) {
     await page.locator("#next-step").click();
     const message = await page.locator("#message-preview").inputValue();
     expect(message).toContain("Assistenza da remoto");
-    expect(message).toContain("Dashboard personalizzata");
+    expect(message).toContain("Home Assistant e domotica");
+    expect(message).toContain("Vorrei una vista per ogni stanza");
+    expect(message).not.toContain("Intervento:");
+    await expect(page.locator(".quote-aside")).toBeHidden();
     expect(message).not.toMatch(/€|Prezzo indicativo/);
     expect(message).toContain("Disponibilità: Sera");
     expect(message).not.toContain("Comune:");
@@ -44,34 +68,52 @@ for (const width of [320, 390, 1440]) {
     await expect(page.locator("#stage-title")).toHaveText("Di quale impianto hai bisogno?");
     await page.locator("#prev-step").click();
     await choose(page, "remoto");
-    await expect(page.locator(".remote-catalogue")).toHaveAttribute("href", "./assistenza-remota/#listino");
+    await expect(page.locator("#quiz-stage a")).toHaveCount(0);
     await choose(page, "internet");
-    await choose(page, "unifi");
-    await expect(page.locator(".question-counter")).toContainText("Configurazione UniFi");
+    await expect(page.locator(".question-counter")).toContainText("Wi-Fi e reti");
+    await expect(page.locator("#question-input")).toHaveAttribute("placeholder", /UniFi/);
     await expect(page.locator("#question-input")).toHaveValue("");
   });
 }
 
-test("all remote catalogue links match the quote and invalid keys are ignored", async ({ page }) => {
-  await page.goto("/assistenza-remota/");
-  await expect(page.locator(".remote-rate")).toContainText("da 20 €");
-  expect(await page.locator(".remote-list").textContent()).not.toContain("€");
-  const links = await page.locator(".remote-list a, .remote-other").evaluateAll(nodes => nodes.map(a => a.href));
-  expect(links.length).toBe(Object.values(groups).reduce((n, group) => n + Object.keys(group.items).length, 0));
-  for (const href of links) {
-    const params = new URL(href).searchParams;
-    const label = groups[params.get("categoria")].items[params.get("servizio")];
-    await page.goto(href, { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".question-counter")).toContainText(label);
-    await expect(page.locator("#quiz-stage")).not.toContainText("€");
+test("existing remote service bookmarks still work and invalid keys are ignored", async ({ page }) => {
+  for (const [category, group] of Object.entries(groups)) {
+    for (const [service, label] of Object.entries(group.items)) {
+      const query = new URLSearchParams({ modo: "remoto", categoria: category, servizio: service });
+      await page.goto("/preventivo.html?" + query, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".question-counter")).toContainText(label);
+      await expect(page.locator("#quiz-stage")).not.toContainText("€");
+    }
   }
   await page.goto("/preventivo.html?modo=remoto&categoria=__proto__&servizio=constructor");
   await expect(page.locator("#stage-title")).toHaveText("Per cosa ti serve assistenza?");
   await choose(page, "altro");
-  await expect(page.locator(".question-counter")).toContainText("Richiesta personalizzata");
+  await expect(page.locator(".question-counter")).toContainText("Altro o non saprei");
   await page.locator("#restart").click();
   await page.locator('button[value="reset"]').click();
   await expect(page.locator("#stage-title")).toHaveText("Come possiamo aiutarti?");
+});
+
+test("remote examples and quote entry work without JavaScript", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto("/assistenza-remota/");
+  await expect(page.locator(".remote-examples h3")).toHaveCount(5);
+  await expect(page.getByRole("heading", { name: "Home Assistant e domotica" })).toBeVisible();
+  await page.getByRole("link", { name: "Richiedi un preventivo" }).first().click();
+  await expect(page).toHaveURL(/preventivo.html\?modo=remoto$/);
+  await expect(page.locator("#load-error")).toBeVisible();
+  await page.close();
+});
+
+test("each remote topic opens its own description prompt without a second selection", async ({ page }) => {
+  await page.goto("/preventivo.html?modo=remoto");
+  for (const [id, group] of Object.entries(groups)) {
+    await choose(page, id);
+    await expect(page.locator("#question-input")).toHaveAttribute("placeholder", "Es. " + group.example);
+    await expect(page.locator(".question-counter")).toContainText(group.label);
+    await page.locator("#prev-step").click();
+    await expect(page.locator("#stage-title")).toHaveText("Per cosa ti serve assistenza?");
+  }
 });
 
 test("every home service links to the correct on-site quote in each language", async ({page}) => {

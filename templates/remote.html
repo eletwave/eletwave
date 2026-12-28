@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#05070c">
-    <title>Assistenza da remoto per domotica, Wi-Fi e dispositivi | ELETWAVE</title>
-    <meta name="description" content="Configuriamo Home Assistant, Wi-Fi, videocamere e app per fotovoltaico e wallbox a distanza. Richiedi assistenza anche la sera.">
+    <title>Assistenza da remoto per Home Assistant, Wi-Fi e dispositivi | ELETWAVE</title>
+    <meta name="description" content="Un tecnico Eletwave ti guida in videochiamata con Home Assistant, Wi-Fi, telecamere, fotovoltaico, wallbox e smart TV. Preventivo gratuito, ovunque ti trovi.">
     <link rel="canonical" href="https://www.eletwave.com/assistenza-remota/">
-    <meta property="og:title" content="Eletwave Remote | Assistenza da remoto">
-    <meta property="og:description" content="Un tecnico in videochiamata per la tua casa o attività, ovunque ti trovi.">
+    <meta property="og:title" content="Assistenza tecnica da remoto | ELETWAVE">
+    <meta property="og:description" content="Scopri cosa possiamo configurare insieme in videochiamata, da Home Assistant alla tua rete Wi-Fi.">
     <meta property="og:url" content="https://www.eletwave.com/assistenza-remota/">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://www.eletwave.com/assets/eletwave-dati-rack.jpg">
+    <meta property="og:image" content="https://www.eletwave.com/assets/eletwave-assistenza-remota.jpg">
     <link rel="icon" href="../assets/eletwave-favicon.png" type="image/png" sizes="528x528">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,39 +21,76 @@
   </head>
   <body>
     <a class="skip-link" href="#main-content">Vai al contenuto</a>
+    <header class="remote-header">
+      <a href="../" aria-label="Torna al sito Eletwave">
+        <svg aria-hidden="true"><use href="../assets/quote-icons.svg#arrow-left"></use></svg>
+        <span>Torna al sito</span>
+      </a>
+      <a class="remote-logo" href="../" aria-label="Eletwave, homepage">
+        <img src="../assets/logo-why.png" alt="ELETWAVE" width="782" height="110">
+      </a>
+      <a href="tel:+393930036372" aria-label="Chiama Eletwave">
+        <svg aria-hidden="true"><use href="../assets/quote-icons.svg#phone"></use></svg>
+        <span>Chiamaci</span>
+      </a>
+    </header>
     <main id="main-content">
-      <section class="remote-intro">
-        <div class="remote-wrap">
-          <a class="remote-home" href="../" aria-label="Eletwave, torna alla home"><img src="../assets/logo-why.png" alt="ELETWAVE" width="782" height="110"></a>
-          <p class="eyebrow">Eletwave Remote · Ovunque ti trovi</p>
-          <h1>Assistenza tecnica<br>da remoto.</h1>
-          <p class="remote-lead">Il Wi-Fi si disconnette? Le telecamere non inviano più notifiche? Ti seguiamo in videochiamata, anche la sera, senza spese di trasferta.</p>
-          <p class="remote-rate"><strong>Assistenza <span data-starting-price></span></strong> · IVA inclusa<br>Ti inviamo il preventivo dopo aver valutato la richiesta.</p>
-          <div class="remote-actions">
-            <a class="button button--primary" href="../preventivo.html?modo=remoto">Richiedi assistenza</a>
-            <a class="button button--ghost" href="#listino">Vedi i servizi</a>
+      <section class="remote-intro remote-wrap" aria-labelledby="remote-title">
+        <h1 id="remote-title">Assistenza tecnica da remoto.</h1>
+        <img src="../assets/eletwave-assistenza-remota.jpg" width="1120" height="701" alt="Un tecnico Eletwave in videochiamata sullo schermo del portatile" fetchpriority="high">
+        <div>
+          <p>Un tecnico ti guida in videochiamata per configurare i tuoi dispositivi o capire perché non funzionano. Ti seguiamo ovunque ti trovi, anche la sera.</p>
+          <p class="remote-rate"><strong>Assistenza <span data-starting-price></span></strong> IVA inclusa</p>
+          <a class="button button--primary" href="../preventivo.html?modo=remoto">Richiedi un preventivo</a>
+          <p class="remote-caption">La richiesta è gratuita e senza impegno.</p>
+        </div>
+      </section>
+
+      <section class="remote-services" id="listino" aria-labelledby="services-title">
+        <div class="remote-wrap" id="servizi">
+          <h2 id="services-title">Cosa possiamo fare per te</h2>
+          <div class="remote-examples">
+            <article data-topic="smart">
+              <img src="../assets/eletwave-home-assistant.avif" width="864" height="576" alt="Esempio di pannello Home Assistant per luci, tapparelle, consumi e temperatura" decoding="async">
+              <div>
+                <h3>Home Assistant e domotica</h3>
+                <p>Vuoi spegnere le luci e abbassare le tapparelle con un solo comando? Colleghiamo i dispositivi compatibili e creiamo automazioni e pannelli di controllo su misura per telefono e tablet.</p>
+                <p>Ti aiutiamo anche con Zigbee, Matter, Apple Home, Alexa e Google Home.</p>
+              </div>
+            </article>
+            <article data-topic="internet">
+              <img src="../assets/eletwave-dati-rack.jpg" width="1280" height="960" alt="Router e switch di una rete locale" loading="lazy" decoding="async">
+              <h3>Wi-Fi e reti</h3>
+              <p>Il Wi-Fi si interrompe durante le videochiamate? Controlliamo con te il router e i punti di accesso Wi-Fi, inclusi quelli UniFi. Configuriamo anche VPN e backup su NAS.</p>
+            </article>
+            <article data-topic="video">
+              <img src="../assets/eletwave-telecamere-app.avif" width="660" height="440" alt="Immagini di una telecamera d’ingresso viste dallo smartphone" loading="lazy" decoding="async">
+              <h3>Telecamere e videocitofoni</h3>
+              <p>Hai cambiato telefono e non vedi più le telecamere? Ricolleghiamo l’app al registratore, regoliamo le notifiche e ti mostriamo come rivedere le registrazioni.</p>
+            </article>
+            <article data-topic="energia">
+              <img src="../assets/eletwave-copertina-fotovoltaico.jpg" width="1280" height="720" alt="Pannelli di un impianto fotovoltaico al tramonto" loading="lazy" decoding="async">
+              <h3>Fotovoltaico e wallbox</h3>
+              <p>Ti mostriamo come leggere produzione e consumi nell’app del fotovoltaico e programmare la ricarica dell’auto. Se stai valutando un impianto, possiamo esaminare insieme il preventivo che hai ricevuto.</p>
+            </article>
+            <article data-topic="tecnologia">
+              <img src="../assets/eletwave-tv-audio.avif" width="660" height="440" alt="Smart TV, lettore multimediale e altoparlante in soggiorno" loading="lazy" decoding="async">
+              <h3>TV, audio e computer</h3>
+              <p>L’audio della TV è in ritardo rispetto al video? Verifichiamo le impostazioni di TV e altoparlanti. Ti seguiamo anche nella scelta e nella configurazione di computer, Apple TV e HomePod.</p>
+            </article>
           </div>
+          <p class="remote-note">Per guasti elettrici, posa di cavi o installazioni fisiche serve un <a href="../preventivo.html?modo=posto">intervento sul posto</a>. Operiamo in Friuli Venezia Giulia e Veneto.</p>
         </div>
       </section>
-      <section class="remote-prices" id="listino" aria-labelledby="price-title">
-        <div class="remote-wrap">
-          <p class="eyebrow">Servizi disponibili</p>
-          <h2 id="price-title">Cosa vuoi configurare?</h2>
-          <p class="remote-lead">Scegli una categoria e poi il servizio. Troverai la richiesta già impostata.</p>
-          <div class="remote-list"></div>
-          <a class="remote-other" href="../preventivo.html?modo=remoto&amp;categoria=altro&amp;servizio=altro">Non trovi il tuo caso? Descrivici il problema →</a>
-        </div>
-      </section>
+
       <section class="remote-how remote-wrap" aria-labelledby="how-title">
-        <p class="eyebrow">Come funziona</p>
-        <h2 id="how-title">Dalla richiesta alla videochiamata.</h2>
+        <h2 id="how-title">Come funziona</h2>
         <ol>
-          <li><h3>Descrivi il problema</h3><p>Compila la richiesta e inviala via WhatsApp o email. Non inviare password o codici di accesso.</p></li>
-          <li><h3>Concordiamo prezzo e orario</h3><p>Valutiamo gratuitamente la fattibilità e ti proponiamo un appuntamento. La richiesta non è vincolante.</p></li>
-          <li><h3>Ti guidiamo passo passo</h3><p>Ci sentiamo in videochiamata. Se serve un accesso temporaneo al dispositivo, lo autorizzi tu e puoi interromperlo in ogni momento.</p></li>
+          <li><h3>Ci descrivi il problema</h3><p>Compila la richiesta e inviala via WhatsApp o email. Indica quali dispositivi usi, senza condividere password o codici di accesso.</p></li>
+          <li><h3>Ricevi il preventivo</h3><p>Verifichiamo se possiamo aiutarti a distanza e ti comunichiamo il prezzo. Se accetti, concordiamo insieme giorno e orario.</p></li>
+          <li><h3>Facciamo una videochiamata</h3><p>Ti guidiamo passo passo e verifichiamo insieme il risultato. Se serve un accesso temporaneo al dispositivo, lo autorizzi tu e puoi interromperlo quando vuoi.</p></li>
         </ol>
-        <p class="remote-note">Per guasti elettrici, cablaggi o verifiche di sicurezza serve un tecnico sul posto. <a href="../preventivo.html?modo=posto">Richiedi un intervento in zona</a>.</p>
-        <a class="button button--primary" href="../preventivo.html?modo=remoto">Richiedi assistenza</a>
+        <a class="button button--primary" href="../preventivo.html?modo=remoto">Richiedi un preventivo</a>
       </section>
     </main>
     <footer></footer>
