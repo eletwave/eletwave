@@ -133,13 +133,12 @@ test("only public website pages include consent-controlled analytics, never a re
   assert.doesNotMatch(source, /\b(?:link_url|form_destination|user_id|user_data)\s*:/);
 });
 
-// Preserve the six original rows at the e565bb6 baseline when appending remote support.
-test("remote support follows the six unchanged service cards", async () => {
+test("all seven services show photos, titles and descriptions without category labels", async () => {
   const hashes = {
-    "templates/home.html": "308031cc1c796be8d044b7e072f2e0367d37756badd2f48b63c4acd9e9090e5e",
-    "index.html": "439a4f3f795d74f69910d968122768e17aa8f8cfe8e71ed6e0907296e57ef5cf",
-    "en/index.html": "b02f8639c1ebd4082c0324cbb31190bedbce0b79d24980b125a73621e141184a",
-    "sl/index.html": "04532822d1cd4441db7bbb2e6a931d213ce8e02513d45cdb5905cdd064e3dd9f",
+    "templates/home.html": "130f1598df7d49f07072538f134ee015ac51aa5d7c0087a5c2702f9cfb560186",
+    "index.html": "3d949bc72602075cf6827d42a0596d5b65d199cfdfe273d87d34673c557d7457",
+    "en/index.html": "776fe53adf54c61fcf51a8a2b100934d7c37e74289d6586cbb059f2e860de067",
+    "sl/index.html": "4cc962719051792c0ff100f6233789c9230419df00f9eddcc278ad3b87d48927",
   };
   for (const [file, expected] of Object.entries(hashes)) {
     const $ = load((await readFile(file, "utf8")).replace(/\r\n/g, "\n"));
@@ -149,11 +148,15 @@ test("remote support follows the six unchanged service cards", async () => {
     assert.equal(remote.find("a").attr("href"), $(".hero .button--remote").attr("href"));
     assert.ok($("#territorio .territory__remote").text().trim());
     assert.match(remote.find("img").attr("src"), /eletwave-assistenza-remota\.jpg$/);
-    const gap = remote[0].prev;
-    assert.equal(gap.type, "text");
-    assert.equal(gap.data.trim(), "");
-    $(gap).remove();
-    remote.remove();
+    const cards = $("#servizi .service-card");
+    assert.equal(cards.length, 7);
+    assert.equal(cards.find("p").length, 0);
+    for (const selector of ["img", "h3", "span"]) assert.equal(cards.find(selector).length, 7);
+    assert.match($("#hero [data-i18n='hero.body']").text(), /Veneto/);
+    assert.match($("#territorio h2").text(), /Veneto/);
+    assert.match($("meta[name=description]").attr("content"), /Veneto/);
+    const schema = JSON.parse($("script[type='application/ld+json']").text());
+    assert.deepEqual(schema.areaServed, ["Friuli Venezia Giulia", "Veneto"]);
     assert.equal(createHash("sha256").update($.html($("#servizi"))).digest("hex"), expected, file);
     assert.equal($(".service-fragments, .services-grid, script[src*='assets/motion/']").length, 0, file);
   }
@@ -175,7 +178,7 @@ test("service styling and reveal rules stay identical to the public version", as
       declarations: rule.nodes.filter(node => node.type === "decl").map(node => [node.prop, node.value, node.important || false]),
     });
   });
-  assert.equal(createHash("sha256").update(JSON.stringify(rules)).digest("hex"), "ac23bc2b629993e2f83aa8d5829ccc87e32cfaf952de8654dc61de035488add6");
+  assert.equal(createHash("sha256").update(JSON.stringify(rules)).digest("hex"), "b684c62053d327d56e0ce81890ae04f92e316e5f2f8256e3c1daeb97be747863");
 });
 
 test("rebuilding does not change generated files", async () => {

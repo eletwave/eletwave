@@ -101,7 +101,7 @@
     if (state.view === "mode") {
       stage.innerHTML = heading("Come possiamo aiutarti?", "Scegli come ricevere assistenza. La richiesta è gratuita e non vincolante.") +
         '<div class="choice-grid">' +
-        choice("posto", "Intervento sul posto", "Impianti, installazioni e riparazioni in Friuli Venezia Giulia e Nord Est.", "house", false, "choice--service") +
+        choice("posto", "Intervento sul posto", "Impianti, installazioni e riparazioni in Friuli Venezia Giulia e Veneto.", "house", false, "choice--service") +
         choice("remoto", "Assistenza da remoto", "Configurazioni e consulenze ovunque ti trovi, anche la sera.", "wifi", false, "choice--service") +
         '</div><a class="text-link skip-question" href="./assistenza-remota/">Servizi da remoto e prezzi ' + icon("arrow-right") + '</a>';
     } else if (state.view === "service") {

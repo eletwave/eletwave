@@ -1516,16 +1516,6 @@ h2 {
   padding: 0;
 }
 
-.service-card p {
-  margin: 0 0 9px;
-  color: #8fe9ff;
-  font-weight: 600;
-  font-size: 0.7rem;
-  letter-spacing: 0;
-  text-transform: uppercase;
-  text-transform: uppercase;
-}
-
 .service-card h3 {
   margin: 0;
   color: white;
@@ -1642,11 +1632,6 @@ h2 {
   .service-card:nth-child(odd) div {
     text-align: right;
     justify-self: end;
-  }
-
-  .service-card p {
-    font-size: 0.58rem;
-    text-transform: uppercase;
   }
 
   .service-card h3 {
