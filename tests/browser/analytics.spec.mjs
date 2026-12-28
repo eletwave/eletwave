@@ -160,6 +160,7 @@ test("revoking clears cookies, stops events and preserves quote data", async ({ 
   const { events } = await setup(page, { preference: saved("granted") });
   await page.goto(official + "/preventivo.html");
   await expect.poll(() => events.length).toBe(1);
+  await page.locator('[data-choice="posto"]').click();
   await page.locator('[data-choice="consiglio"]').click();
   await expect(page.locator("#question-input")).toBeVisible();
   await page.locator("#question-input").fill("Dettaglio privato da mantenere");
@@ -178,6 +179,7 @@ test("dynamic quote WhatsApp records only the event and placement, never custome
   const { events } = await setup(page, { preference: saved("granted") });
   await page.goto(official + "/preventivo.html");
   await expect.poll(() => events.length).toBe(1);
+  await page.locator('[data-choice="posto"]').click();
   await page.locator('[data-choice="consiglio"]').click();
   await page.locator("#question-input").fill("Impianto del cliente riservato");
   await page.locator("#next-step").click();

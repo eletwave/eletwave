@@ -9,8 +9,8 @@ import { load } from "cheerio";
 import postcss from "postcss";
 import { translations } from "../scripts/translations.mjs";
 
-const pages = ["index.html", "en/index.html", "sl/index.html", "preventivo.html", "privacy-policy.html", "privacy-calcoli-elettrici.html", "privacy-crossumi.html", "cookie-policy.html", "404.html", "v2/index.html"];
-const scripts = ["script.js", "preventivo.js", "preventivo-data.js", "analytics.js"];
+const pages = ["assistenza-remota/index.html", "index.html", "en/index.html", "sl/index.html", "preventivo.html", "privacy-policy.html", "privacy-calcoli-elettrici.html", "privacy-crossumi.html", "cookie-policy.html", "404.html", "v2/index.html"];
+const scripts = ["remote-data.js", "script.js", "preventivo.js", "preventivo-data.js", "analytics.js"];
 test("49 branches have valid questions and are reachable from the service navigation", async () => {
   const context = { window: {} };
   vm.runInNewContext(await readFile("preventivo-data.js", "utf8"), context);
@@ -113,6 +113,7 @@ test("no unused published assets or obsolete V2 code remain", async () => {
 test("JavaScript and CSS parse", async () => {
   for (const file of scripts) new vm.Script(await readFile(file, "utf8"), { filename: file });
   postcss.parse(await readFile("styles.css", "utf8"));
+  postcss.parse(await readFile("remote.css", "utf8"));
   postcss.parse(await readFile("preventivo.css", "utf8"));
   postcss.parse(await readFile("analytics.css", "utf8"));
 });

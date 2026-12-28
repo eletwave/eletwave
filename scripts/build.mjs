@@ -1,3 +1,4 @@
+import { remotePage } from "./build-remote.mjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, dirname } from "node:path";
@@ -90,7 +91,8 @@ for (const [lang, route] of Object.entries(routes)) {
 for (const file of ["preventivo.html", "privacy-policy.html", "privacy-calcoli-elettrici.html", "privacy-crossumi.html", "cookie-policy.html", "404.html"]) {
   await save(file, load(await readFile(resolve(root, file), "utf8")));
 }
-const urls = ["", "en/", "sl/", "preventivo.html", "privacy-policy.html", "privacy-calcoli-elettrici.html", "privacy-crossumi.html", "cookie-policy.html"];
+await save("assistenza-remota/index.html", await remotePage(template));
+const urls = ["", "en/", "sl/", "assistenza-remota/", "preventivo.html", "privacy-policy.html", "privacy-calcoli-elettrici.html", "privacy-crossumi.html", "cookie-policy.html"];
 await writeFile(resolve(root, "sitemap.xml"),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(url => `  <url><loc>${base + url}</loc></url>`).join("\n") + "\n</urlset>\n");

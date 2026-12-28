@@ -54,6 +54,7 @@ async function contacts(page, notes = "Nota da conservare <script>alert(1)</scri
 
 async function review(page, path = paths.at(-1), notes) {
   await page.goto("/preventivo.html");
+  await page.locator('[data-choice="posto"]').click();
   await completeDetails(page, path);
   await contacts(page, notes);
   await page.locator("#next-step").click();
@@ -78,6 +79,7 @@ for (const path of paths) {
     page.on("pageerror", e => errors.push(e.message));
     page.on("response", response => { if (response.url().includes("/assets/") && response.status() >= 400) failures.push(response.url()); });
     await page.goto("/preventivo.html");
+    await page.locator('[data-choice="posto"]').click();
     await expect(page.locator("#next-step")).toBeHidden();
     await completeDetails(page, path);
     await expect(page.locator("#stage-title")).toHaveText("Come possiamo ricontattarti?");
@@ -111,6 +113,7 @@ for (const path of paths) {
 test("contact validation, review editing, branch changes and reset", async ({ page }) => {
   const path = paths.at(-1);
   await page.goto("/preventivo.html");
+  await page.locator('[data-choice="posto"]').click();
   await completeDetails(page, path);
   await page.locator("#next-step").click();
   await expect(page.locator("#name")).toBeFocused();
@@ -159,6 +162,8 @@ test("contact validation, review editing, branch changes and reset", async ({ pa
   await expect(page.locator("#stage-title")).toHaveText("La tua richiesta, pronta da condividere.");
   await page.locator("#restart").click();
   await page.locator('button[value="reset"]').click();
+  await expect(page.locator("#stage-title")).toHaveText("Come possiamo aiutarti?");
+  await page.locator('[data-choice="posto"]').click();
   await expect(page.locator("#stage-title")).toHaveText("Di quale impianto hai bisogno?");
   await expect(page.locator("#restart")).toBeHidden();
   await completeDetails(page, path);
@@ -174,6 +179,7 @@ test("multiple choice exclusivity, back navigation and unknown answers", async (
   const path = paths.find(p => p.questions.some(q => q.type === "multi" && q.options.some(o => /^non so$/i.test(label(o)))));
   expect(path).toBeTruthy();
   await page.goto("/preventivo.html");
+  await page.locator('[data-choice="posto"]').click();
   await selectPath(page, path);
   const index = path.questions.findIndex(q => q.type === "multi" && q.options.some(o => /^non so$/i.test(label(o))));
   for (const q of path.questions.slice(0, index)) await answer(page, q);
@@ -217,6 +223,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   test("quote visual layout " + width, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/preventivo.html");
+    await page.locator('[data-choice="posto"]').click();
     await page.evaluate(() => document.fonts.ready);
     const logo = await page.locator(".quote-brand img").boundingBox();
     expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThan(10);
@@ -251,6 +258,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 
 test("keyboard operation and no-JavaScript fallback", async ({ page, browser }) => {
   await page.goto("/preventivo.html");
+  await page.locator('[data-choice="posto"]').click();
   await page.locator('[data-choice="wallbox"]').focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#stage-title")).toBeFocused();
