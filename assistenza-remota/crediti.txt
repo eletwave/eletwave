@@ -1,0 +1,15 @@
+Eletwave · Assistenza da remoto
+
+Icone di selfh.st Icons, con licenza Creative Commons Attribuzione 4.0
+https://github.com/selfhst/icons/tree/abcc063708df077f02d1989aa174417932905602/svg
+https://creativecommons.org/licenses/by/4.0/
+
+Philips Hue, Home Assistant, Shelly, Zigbee, Matter, Apple Home (HomeKit),
+Amazon Alexa, Google Home, Ubiquiti UniFi, Apple TV e Apple (HomePod).
+Le icone sono riprodotte senza modifiche.
+
+Il logo SONOFF proviene dalla raccolta Home Assistant Brands.
+https://github.com/home-assistant/brands/blob/2303e28c6faea8a578a6c8a949da78a8065f2e2c/custom_integrations/sonoff/logo.png
+
+I marchi appartengono ai rispettivi titolari. Li usiamo per identificare
+i prodotti e i sistemi per cui offriamo assistenza indipendente.

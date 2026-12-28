@@ -6,6 +6,30 @@ const choose = (page, id) => page.locator('[data-choice="' + id + '"]').click();
 const noOverflow = async page => expect(await page.evaluate(() =>
   document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
+const brands = [
+  "Philips Hue", "Home Assistant", "Shelly", "SONOFF", "Zigbee", "Matter",
+  "Apple Home", "Amazon Alexa", "Google Home", "UniFi", "Apple TV", "HomePod",
+];
+
+for (const [width, columns] of [[320, 3], [390, 3], [768, 4], [1440, 6]]) {
+  test("recognizable systems with local logos at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/assistenza-remota/");
+    const list = page.getByRole("list", { name: "Alcuni dei sistemi che configuriamo" });
+    await list.scrollIntoViewIfNeeded();
+    await expect(list.getByRole("listitem")).toHaveText(brands);
+    await expect(list.locator("a, button")).toHaveCount(0);
+    const logos = list.locator("li > img");
+    await expect(logos).toHaveCount(brands.length);
+    await expect.poll(() => logos.evaluateAll(images => images.every(img =>
+      img.complete && img.naturalWidth > 0 && img.alt === "" && new URL(img.src).origin === location.origin
+    ))).toBe(true);
+    const rows = await list.getByRole("listitem").evaluateAll(items => items.map(item => item.offsetTop));
+    expect(new Set(rows).size).toBe(brands.length / columns);
+    await noOverflow(page);
+  });
+}
+
 async function checkAppointmentLinks(page) {
   const links = page.getByRole("link", { name: "Richiedi un appuntamento su WhatsApp" });
   await expect(links).toHaveText(["Richiedi un appuntamento", "Richiedi un appuntamento"]);
@@ -112,6 +136,7 @@ test("existing remote service bookmarks still work and invalid keys are ignored"
 test("remote examples, appointments and quote entry work without JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/assistenza-remota/");
+  await expect(page.locator(".remote-brands li")).toHaveText(brands);
   await expect(page.locator(".remote-examples h3")).toHaveCount(5);
   await expect(page.getByRole("heading", { name: "Home Assistant e domotica" })).toBeVisible();
   await checkAppointmentLinks(page);

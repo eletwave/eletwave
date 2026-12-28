@@ -7,6 +7,9 @@ export async function remotePage(home) {
   const homepage = load(home);
   $("footer").replaceWith(homepage("footer").toString());
   $("footer [href^='./']").each((_, node) => $(node).attr("href", "." + $(node).attr("href")));
+  $(".site-footer__links a").last().after(`
+        <span aria-hidden="true">·</span>
+        <a href="./crediti.txt">Crediti icone</a>`);
   $("[data-starting-price]").text(catalogue.startingPrice);
   const whatsapp = new URL(homepage('.hero__actions a[href^="https://wa.me/"]').attr("href"));
   const message = [
