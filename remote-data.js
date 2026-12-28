@@ -1,9 +1,9 @@
-// One catalogue for the static service list and the guided quote.
+// Topics for the quote. Keep item IDs so existing direct links still work.
 (function () {
   const groups = {
     smart: {
-      label: "Domotica e smart home", icon: "house", body: "Home Assistant, luci e automazioni",
-      example: "Es. Home Assistant su Raspberry Pi, 12 luci Zigbee",
+      label: "Home Assistant e domotica", icon: "house", body: "Luci, sensori e automazioni",
+      example: "Vorrei controllare le luci Zigbee e le tapparelle da un solo pannello in Home Assistant.",
       items: {
         "home-assistant": "Configurazione Home Assistant",
         dashboard: "Dashboard personalizzata",
@@ -15,8 +15,8 @@
       },
     },
     internet: {
-      label: "Wi-Fi e reti", icon: "wifi", body: "Router, UniFi, VPN e connessione",
-      example: "Es. router TIM e due access point UniFi",
+      label: "Wi-Fi e reti", icon: "wifi", body: "Router, UniFi, VPN e backup",
+      example: "Il Wi-Fi si interrompe durante le videochiamate. Ho un router TIM e due access point UniFi.",
       items: {
         wifi: "Ottimizzazione Wi-Fi",
         router: "Configurazione router",
@@ -28,8 +28,8 @@
       },
     },
     video: {
-      label: "Videosorveglianza e accessi", icon: "shield-check", body: "App, registratori e videocitofoni",
-      example: "Es. registratore Hikvision e 4 telecamere",
+      label: "Telecamere e videocitofoni", icon: "shield-check", body: "App, notifiche e registrazioni",
+      example: "Ho cambiato telefono e non ricevo più le notifiche delle telecamere.",
       items: {
         telecamere: "App per le telecamere",
         nvr: "Configurazione del registratore NVR",
@@ -39,8 +39,8 @@
       },
     },
     energia: {
-      label: "Energia e mobilità", icon: "sun", body: "Fotovoltaico, consumi e wallbox",
-      example: "Es. wallbox ABB e app su Android",
+      label: "Fotovoltaico e wallbox", icon: "sun", body: "Consumi, ricarica e consulenza",
+      example: "Vorrei programmare la ricarica notturna della mia wallbox dall’app.",
       items: {
         solare: "App di monitoraggio del fotovoltaico",
         consumi: "Analisi dei consumi energetici",
@@ -51,8 +51,8 @@
       },
     },
     tecnologia: {
-      label: "TV, audio e informatica", icon: "sliders-horizontal", body: "Streaming, computer e consigli per gli acquisti",
-      example: "Es. Smart TV Sony e Apple TV 4K",
+      label: "TV, audio e computer", icon: "sliders-horizontal", body: "Streaming, altoparlanti e acquisti",
+      example: "L’audio dei miei HomePod arriva in ritardo quando guardo un film su Apple TV.",
       items: {
         streaming: "Smart TV e streaming",
         apple: "Apple TV e HomePod",
@@ -62,8 +62,8 @@
       },
     },
     altro: {
-      label: "Altro o non saprei", icon: "messages-square", body: "Descrivi il problema e lo valutiamo insieme",
-      example: "Indica il dispositivo o il sistema, se lo conosci",
+      label: "Altro o non saprei", icon: "messages-square", body: "Spiegaci a parole tue cosa ti serve",
+      example: "Un dispositivo non si collega più all’app da quando ho cambiato router.",
       items: { altro: "Richiesta personalizzata" },
     },
   };

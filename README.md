@@ -11,7 +11,7 @@ Production: https://www.eletwave.com/
 - analytics.js and analytics.css: opt-in GA4, minimal consent UI and safe CTA events.
 - styles.css: homepage, shared controls and legal pages.
 - templates/remote.html, remote.css and scripts/build-remote.mjs: remote support page.
-- remote-data.js: service IDs, one general starting price and examples shared by the static page and quote.
+- remote-data.js: quote topics, examples, legacy service IDs and a single starting price shared with the information page.
 - preventivo-data.js: 8 service groups, intent routing and 49 quote branches.
 - preventivo.js and preventivo.css: isolated quote behavior and layout.
 - scripts/build-quote-icons.mjs: generates the local Lucide icon sprite.
@@ -23,6 +23,11 @@ sitemap and hashes local CSS/JS references. Commit the generated pages together
 with their sources. Do not edit generated homepage files directly.
 
 ## Checks
+
+The remote support page explains the five topics with photos. Both remote
+calls to action open the same quote with the remote mode already selected.
+Only the quote asks the user to select a topic. It then asks for a description
+and a preferred time. Specific services can still be preselected on old links.
 
 The quote starts with a choice between on-site work and remote support.
 Direct links can preselect a mode (modo=posto or modo=remoto) and a remote service
