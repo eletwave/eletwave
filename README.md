@@ -10,19 +10,24 @@ Production: https://www.eletwave.com/
 - script.js: menu, focus and viewport animations.
 - analytics.js and analytics.css: opt-in GA4, minimal consent UI and safe CTA events.
 - styles.css: homepage, shared controls and legal pages.
+- templates/remote.html, remote.css and scripts/build-remote.mjs: remote support page and home callout.
+- remote-data.js: service IDs, starting prices (EUR, VAT included) and examples shared by the static page and quote.
 - preventivo-data.js: 8 service groups, intent routing and 49 quote branches.
 - preventivo.js and preventivo.css: isolated quote behavior and layout.
 - scripts/build-quote-icons.mjs: generates the local Lucide icon sprite.
 - preventivo.html, privacy-policy.html, cookie-policy.html and 404.html: page sources.
 - assets/: only files referenced by the published site.
 
-The build generates index.html, en/index.html and sl/index.html, updates the
+The build generates assistenza-remota/index.html, index.html, en/index.html and sl/index.html, updates the
 sitemap and hashes local CSS/JS references. Commit the generated pages together
 with their sources. Do not edit generated homepage files directly.
 
 ## Checks
 
-The quote starts from a service and narrows down to the requested intervention.
+The quote starts with a choice between on-site work and remote support.
+Direct links can preselect a mode (modo=posto or modo=remoto) and a remote service
+(categoria and servizio from remote-data.js). Remote requests omit the city, show
+a non-binding starting price and collect a preferred time, without booking or payment.
 Details, minimal contact information and an editable review follow. Single-choice
 answers advance immediately; multiple choices and text have explicit confirmation.
 Review edits can be saved or cancelled. Changing the intervention clears only its
