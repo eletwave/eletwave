@@ -62,4 +62,29 @@ for (const route of ["/", "/en/", "/sl/"]) {
       await expect(img).toHaveAttribute("alt", /.+/);
     }
   });
+
+  test("photos and plain titles lead to the same service " + route, async ({ page }) => {
+    await page.goto(route + "#servizi");
+    const cards = page.locator(".service-card");
+    const links = await cards.evaluateAll(rows => rows.map(row => {
+      const title = row.querySelector("h3 a");
+      return {
+        href: title.href,
+        photo: row.querySelector("img").closest("a")?.href,
+        after: getComputedStyle(title, "::after").content,
+        linkedDescription: Boolean(row.querySelector("span").closest("a")),
+      };
+    }));
+    expect(links).toHaveLength(photos.length);
+    for (const link of links) {
+      expect(link.photo).toBe(link.href);
+      expect(link.after).toBe("none");
+      expect(link.linkedDescription).toBe(false);
+    }
+    await cards.first().locator("img").click();
+    await expect(page).toHaveURL(links[0].href);
+    await page.goto(route + "#servizi");
+    await cards.last().locator("h3 a").click();
+    await expect(page).toHaveURL(links.at(-1).href);
+  });
 }

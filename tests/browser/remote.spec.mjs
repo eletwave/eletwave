@@ -10,7 +10,7 @@ for (const width of [320, 390, 1440]) {
   test("remote services and preselected request at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
-    await page.locator("#remote a").click();
+    await page.locator("#remote img").click();
     await expect(page).toHaveURL(/\/assistenza-remota\/$/);
     await page.locator("summary").first().click();
     await noOverflow(page);

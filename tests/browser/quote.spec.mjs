@@ -223,6 +223,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   test("quote visual layout " + width, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/preventivo.html");
+    await expect(page.locator(".quote-header a[href='tel:+393930036372']")).toBeVisible();
+    await expect(page.locator(".quote-aside")).toBeHidden();
+    await expect(page.locator(".aside-contact, .quote-aside a")).toHaveCount(0);
     await page.locator('[data-choice="posto"]').click();
     await page.evaluate(() => document.fonts.ready);
     const logo = await page.locator(".quote-brand img").boundingBox();
@@ -240,6 +243,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     }
     expect(await page.locator("#quote-steps li").first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
     await noOverflow(page);
+    await expect(page.locator(".quote-aside")).toBeVisible({ visible: width > 900 });
     await page.screenshot({ path: testInfo.outputPath("service.png"), fullPage: true });
     const path = paths.find(p => p.branch === "wallbox");
     await selectPath(page, path);

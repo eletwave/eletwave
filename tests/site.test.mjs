@@ -136,9 +136,9 @@ test("only public website pages include consent-controlled analytics, never a re
 test("all seven services show photos, titles and descriptions without category labels", async () => {
   const hashes = {
     "templates/home.html": "29dd703ad339bd72beea62ecf1e8f623bf1128079f3a0dba2432d2cd308ffa5c",
-    "index.html": "6305f9aa42c6dc34c3ceb3d3fc297e1a2d9125a74c499d0f8832e4304eca7a44",
-    "en/index.html": "4f4f2ad75383befbc707c445a692ec817b3d441011c7ffa06bee690dfa22d856",
-    "sl/index.html": "4b1042d85083e4d1fe4d955de77de826273d33411a024df18b8d1621842e8aef",
+    "index.html": "c111a55dbc57cdd4f6b7ee44af38e4a1cabc43bb9cba459d94a5b02371ee3f70",
+    "en/index.html": "5bcec7b89b190adb14a3e017a6fdcf5185b30a119dd0b9800bf9acde0548327a",
+    "sl/index.html": "6de404be351bad9698a7998b943d1b130b1763a17904e7ff2499d20eff1f7ebf",
   };
   for (const [file, expected] of Object.entries(hashes)) {
     const $ = load((await readFile(file, "utf8")).replace(/\r\n/g, "\n"));
@@ -178,7 +178,7 @@ test("service styling and reveal rules stay identical to the public version", as
       declarations: rule.nodes.filter(node => node.type === "decl").map(node => [node.prop, node.value, node.important || false]),
     });
   });
-  assert.equal(createHash("sha256").update(JSON.stringify(rules)).digest("hex"), "b684c62053d327d56e0ce81890ae04f92e316e5f2f8256e3c1daeb97be747863");
+  assert.equal(createHash("sha256").update(JSON.stringify(rules)).digest("hex"), "25601252e35b6c69d8ce05d07f3d2ba7ebf065f8f611bbac42d33a996bbe7b55");
 });
 
 test("rebuilding does not change generated files", async () => {

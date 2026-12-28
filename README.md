@@ -86,7 +86,7 @@ Google may finish transmitting batches collected while consent was valid;
 withdrawal prevents new events, not retroactive processing of accepted events.
 
 Collected events: page_view, click_whatsapp and click_preventivo. CTA events use
-only a fixed link_position value (hero, menu, contact, quote_help, quote_review,
+only a fixed link_position value (hero, menu, contact, quote_review,
 page). Count these as clicks, not messages sent or completed quote requests.
 Only measured/consenting browsers contribute to users and page-view totals.
 No form contents, full outgoing URLs, query strings or hash fragments are sent.
