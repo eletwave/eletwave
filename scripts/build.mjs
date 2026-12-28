@@ -65,6 +65,16 @@ for (const [lang, route] of Object.entries(routes)) {
     $(node).text(dictionary[key]);
   });
   $("#remote img").attr("alt", dictionary["service.remote.alt"]);
+  // Use the title as the single source of the destination and the keyboard tab stop.
+  $(".service-card").each((_, card) => {
+    const title = $(card).find("h3 a");
+    const photo = $('<a class="service-card__photo" tabindex="-1"></a>').attr({
+      href: title.attr("href"),
+      hreflang: title.attr("hreflang"),
+      "aria-label": title.text(),
+    });
+    $(card).find("img").wrap(photo);
+  });
   $(".skip-link").text(ui[lang].skip);
   $(".topbar__menu").attr("aria-label", ui[lang].menu);
   $(".topbar__nav").attr("aria-label", ui[lang].nav);

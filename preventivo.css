@@ -101,8 +101,6 @@ h1 { font-size: 22px; font-weight: 500; }
 .summary-line strong { font-size: 15px; display: block; font-weight: 600; line-height: 1.5; }
 .summary-line small { display: block; font-size: 13px; color: var(--muted); margin-top: 5px; }
 .summary-count { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
-.aside-contact { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 24px; }
-.phone-link { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; text-decoration: none; min-height: 44px; }
 .language-note { font-size: 13px; color: var(--muted); margin-top: 14px; }
 .field { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 .field label, .field-label { font-size: 14px; font-weight: 600; }
@@ -168,10 +166,7 @@ dialog p { margin-top: 16px; font-size: 15px; color: var(--muted); }
 }
 @media (max-width: 900px) {
   .quote-layout { display: block; }
-  .quote-aside { position: static; border: 0; padding: 0; margin-top: 40px; }
-  .request-summary { display: none; }
-  .aside-contact { margin: 0; padding-top: 24px; display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; }
-  .aside-contact .aside-caption { grid-column: 1 / -1; margin-bottom: 4px; }
+  .quote-aside { display: none; }
   .language-note { grid-column: 1 / -1; margin-top: 8px; }
   .choice--service { min-height: 108px; }
 }
@@ -213,7 +208,6 @@ dialog p { margin-top: 16px; font-size: 15px; color: var(--muted); }
   .send-actions { grid-template-columns: 1fr; }
   .send-actions .button { min-height: 54px; }
   .export-actions { gap: 12px 20px; }
-  .aside-contact { grid-template-columns: 1fr; }
   .quote-footer { width: calc(100% - 40px); margin: 0 20px; gap: 10px; font-size: 12px; padding: 18px 0; flex-wrap: wrap; }
   .quote-footer nav { gap: 18px; }
 }
@@ -279,11 +273,7 @@ dialog p { margin-top: 16px; font-size: 15px; color: var(--muted); }
   .mode-copy small { margin-top: auto; font-size: .84rem; font-weight: 500; }
   .mode-card .icon { margin: 26px 22px 0 0; width: 24px; height: 24px; }
   .quick-path { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; margin: 18px 0; font-size: .9rem; color: var(--muted); }
-  [data-view="mode"] .quote-aside { position: static; padding: 0; border: 0; margin: 0; }
-  [data-view="mode"] .request-summary { display: none; }
-  [data-view="mode"] .aside-contact { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 24px; padding-top: 16px; margin: 0; }
-  [data-view="mode"] .aside-caption { margin: 0; }
-  [data-view="mode"] .phone-link { font-size: 14px; }
+  [data-view="mode"] .quote-aside { display: none; }
   [data-view="mode"] .text-link:hover { color: #b7e7ff; }
   [data-view="mode"] :focus-visible { outline-color: #8fe9ff; }
   .choice, .icon-button, .field input, .field textarea, .question-input { border-color: #c9d4e0; background-color: white; }
@@ -294,13 +284,11 @@ dialog p { margin-top: 16px; font-size: 15px; color: var(--muted); }
   .jump-send { margin: -16px 0 22px; }
   .jump-send .icon { transform: rotate(90deg); }
   .send-section { scroll-margin-top: 16px; }
-  [data-view="review"] .aside-contact { display: none; }
   [data-view="review"] .review-section { background: #fff; padding: 24px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 18px; }
   [data-view="review"] .review-row:last-child { border-bottom: 0; padding-bottom: 0; }
   [data-view="review"] .send-section { border: 0; padding-top: 12px; }
   @media (max-width: 900px) {
     .quote-steps { margin-bottom: 24px; }
-    [data-view="review"] .quote-aside { display: none; }
     .mode-grid { gap: 14px; }
     .mode-copy { padding: 18px; }
     .mode-card .icon { margin: 18px 14px 0 0; }
@@ -315,10 +303,8 @@ dialog p { margin-top: 16px; font-size: 15px; color: var(--muted); }
     .mode-copy strong { font-size: 1.09rem; }
     .mode-copy small { font-size: .76rem; }
     [data-view="mode"] .stage-heading p { font-size: .9rem; max-width: 38ch; margin-inline: auto; }
-    [data-view="mode"] .aside-caption { text-align: center; width: 100%; }
     [data-view="mode"] .quote-page { padding-top: 18px; }
     [data-view="review"] .review-section { padding: 14px; }
-    .quote-aside { margin-top: 18px; }
     .choice--service { min-height: 78px; }
     .choice { gap: 10px; padding: 14px; }
     .quote-navigation { margin-top: 18px; padding-top: 16px; }

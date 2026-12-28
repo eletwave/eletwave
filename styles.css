@@ -452,14 +452,6 @@ h1 {
   }
 }
 
-#servizi h3 a::after {
-  content: "↗";
-  display: inline-block;
-  margin-left: .35em;
-  font: 400 .53em/1 Arial, sans-serif;
-  vertical-align: middle;
-}
-
 #servizi h3 a:hover,
 #servizi h3 a:focus-visible {
   text-decoration: underline;
@@ -1487,16 +1479,19 @@ h2 {
   transform: none;
 }
 
-.service-card img {
+.service-card__photo {
   grid-area: image;
+  width: min(100%, 420px);
+  justify-self: end;
+}
+
+.service-card img {
   position: relative;
   z-index: 1;
-  width: min(100%, 420px);
+  width: 100%;
   height: auto;
   aspect-ratio: 8 / 5;
   min-height: 0;
-  align-self: center;
-  justify-self: end;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 8px;
@@ -1553,7 +1548,7 @@ h2 {
   grid-template-areas: "image copy";
 }
 
-.service-card:nth-child(even) img {
+.service-card:nth-child(even) .service-card__photo {
   justify-self: start;
 }
 
@@ -1571,13 +1566,6 @@ h2 {
     grid-template-areas: "copy image";
     gap: 22px;
     padding: 26px 0;
-  }
-
-  .service-card img,
-  .service-card:nth-child(even) img {
-    width: 240px;
-    height: auto;
-    justify-self: end;
   }
 
   .service-card h3 {
@@ -1615,17 +1603,6 @@ h2 {
     grid-template-areas:
       "image"
       "copy";
-  }
-
-  .service-card img,
-  .service-card:nth-child(even) img {
-    width: min(100%, 420px);
-    height: auto;
-    justify-self: end;
-  }
-
-  .service-card:nth-child(even) img {
-    justify-self: start;
   }
 
   .service-card div {

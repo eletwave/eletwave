@@ -252,7 +252,6 @@
     else if (link.closest(".topbar__nav")) position = "menu";
     else if (link.closest(".contact__actions")) position = "contact";
     else if (link.matches("[data-send=whatsapp]")) position = "quote_review";
-    else if (link.closest(".aside-contact")) position = "quote_help";
     window.gtag("event", name, { ...pageParameters(), link_position: position });
   }
   document.addEventListener("click", trackClick, true);

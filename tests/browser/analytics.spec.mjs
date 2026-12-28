@@ -156,6 +156,20 @@ test("accept records one page view and the two CTA events, without changing link
   expect(events).toHaveLength(3);
 });
 
+async function clickAdviceReviewWhatsApp(page) {
+  await page.locator("#next-step").click();
+  for (let index = 0; index < 4; index++) await page.locator("#quiz-stage [data-choice]").first().click();
+  await page.locator("#name").fill("Cliente Riservato");
+  await page.locator("#city").fill("Comune Riservato");
+  await page.locator("#email").fill("cliente-riservato@example.com");
+  await page.locator("#consent").check();
+  await page.locator("#next-step").click();
+  const link = page.locator('[data-send="whatsapp"]');
+  await expect(link).toHaveAttribute("href", /text=/);
+  await keepLinksOnPage(page);
+  await link.click();
+}
+
 test("revoking clears cookies, stops events and preserves quote data", async ({ page }) => {
   const { events } = await setup(page, { preference: saved("granted") });
   await page.goto(official + "/preventivo.html");
@@ -170,8 +184,7 @@ test("revoking clears cookies, stops events and preserves quote data", async ({ 
   await expect(page.locator("#question-input")).toHaveValue("Dettaglio privato da mantenere");
   expect((await page.context().cookies()).filter(cookie => cookie.name.startsWith("_ga"))).toEqual([]);
   expect(await page.evaluate(id => window["ga-disable-" + id], id)).toBe(true);
-  await keepLinksOnPage(page);
-  await page.locator('.aside-contact a[href*="wa.me"]').first().click();
+  await clickAdviceReviewWhatsApp(page);
   expect(events).toHaveLength(1);
 });
 
@@ -182,17 +195,7 @@ test("dynamic quote WhatsApp records only the event and placement, never custome
   await page.locator('[data-choice="posto"]').click();
   await page.locator('[data-choice="consiglio"]').click();
   await page.locator("#question-input").fill("Impianto del cliente riservato");
-  await page.locator("#next-step").click();
-  for (let index = 0; index < 4; index++) await page.locator("#quiz-stage [data-choice]").first().click();
-  await page.locator("#name").fill("Cliente Riservato");
-  await page.locator("#city").fill("Comune Riservato");
-  await page.locator("#email").fill("cliente-riservato@example.com");
-  await page.locator("#consent").check();
-  await page.locator("#next-step").click();
-  const link = page.locator('[data-send="whatsapp"]');
-  await expect(link).toHaveAttribute("href", /text=/);
-  await keepLinksOnPage(page);
-  await link.click();
+  await clickAdviceReviewWhatsApp(page);
   await expect.poll(() => events.length).toBe(2);
   expect(events[1][0]).toBe("click_whatsapp");
   expect(events[1][1].link_position).toBe("quote_review");
