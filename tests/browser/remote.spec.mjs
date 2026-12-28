@@ -6,8 +6,20 @@ const choose = (page, id) => page.locator('[data-choice="' + id + '"]').click();
 const noOverflow = async page => expect(await page.evaluate(() =>
   document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
+async function checkAppointmentLinks(page) {
+  const links = page.getByRole("link", { name: "Richiedi un appuntamento su WhatsApp" });
+  await expect(links).toHaveText(["Richiedi un appuntamento", "Richiedi un appuntamento"]);
+  const href = await links.first().getAttribute("href");
+  await expect(links.last()).toHaveAttribute("href", href);
+  const url = new URL(href);
+  expect(url.origin + url.pathname).toBe("https://wa.me/393930036372");
+  const draft = url.searchParams.get("text");
+  expect(draft).toContain("appuntamento per l’assistenza tecnica da remoto");
+  expect(draft).toMatch(/Dispositivo.*\nProblema.*\nGiorni e orari disponibili/);
+}
+
 for (const width of [320, 390, 1440]) {
-  test("remote services and preselected request at " + width, async ({ page }) => {
+  test("remote appointments and separate preselected quote at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await page.locator("#remote img").click();
@@ -27,10 +39,12 @@ for (const width of [320, 390, 1440]) {
       await expect.poll(() => photo.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
     }
     await noOverflow(page);
-    const buttons = page.getByRole("link", { name: "Richiedi un preventivo" });
-    await expect(buttons).toHaveCount(2);
-    for (const button of await buttons.all()) await expect(button).toHaveAttribute("href", "../preventivo.html?modo=remoto");
-    await (width === 390 ? buttons.last() : buttons.first()).click();
+    await expect(page.locator('[data-topic="smart"]')).toContainText("Philips Hue");
+    await checkAppointmentLinks(page);
+    await expect(page.getByRole("link", { name: "intervento sul posto" })).toHaveAttribute("href", "../preventivo.html?modo=posto");
+    const quote = page.getByRole("link", { name: "Richiedi un preventivo per l’assistenza da remoto" });
+    await expect(quote).toHaveAttribute("href", "../preventivo.html?modo=remoto");
+    await quote.click();
     await expect(page.locator("#stage-title")).toHaveText("Per cosa ti serve assistenza?");
     await choose(page, "smart");
     await expect(page.locator(".question-counter")).toContainText("Dettaglio 1 di 2 · Home Assistant e domotica");
@@ -95,12 +109,13 @@ test("existing remote service bookmarks still work and invalid keys are ignored"
   await expect(page.locator("#stage-title")).toHaveText("Come possiamo aiutarti?");
 });
 
-test("remote examples and quote entry work without JavaScript", async ({ browser }) => {
+test("remote examples, appointments and quote entry work without JavaScript", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/assistenza-remota/");
   await expect(page.locator(".remote-examples h3")).toHaveCount(5);
   await expect(page.getByRole("heading", { name: "Home Assistant e domotica" })).toBeVisible();
-  await page.getByRole("link", { name: "Richiedi un preventivo" }).first().click();
+  await checkAppointmentLinks(page);
+  await page.getByRole("link", { name: "Richiedi un preventivo" }).click();
   await expect(page).toHaveURL(/preventivo.html\?modo=remoto$/);
   await expect(page.locator("#load-error")).toBeVisible();
   await page.close();

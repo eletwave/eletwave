@@ -24,8 +24,9 @@ with their sources. Do not edit generated homepage files directly.
 
 ## Checks
 
-The remote support page explains the five topics with photos. Both remote
-calls to action open the same quote with the remote mode already selected.
+The remote support page explains the five topics with photos. Both appointment
+links open a WhatsApp draft for the customer to complete and send. No appointment
+is booked automatically. A separate link opens the existing remote quote.
 Only the quote asks the user to select a topic. It then asks for a description
 and a preferred time. Specific services can still be preselected on old links.
 

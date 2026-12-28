@@ -66,13 +66,14 @@ body {
 .remote-examples p + p { margin-top: 12px; }
 .remote-services .button { display: flex; width: fit-content; margin: clamp(28px, 4vw, 48px) auto 0; }
 .remote-services .button:hover { outline-color: #30508b; }
+.remote-services .remote-quote { margin-top: 18px; font-size: .95rem; text-align: center; text-wrap: balance; }
 .remote-services .remote-note {
   margin-top: clamp(32px, 4vw, 54px);
   padding-top: 24px;
   border-top: 1px solid #c9d5de;
   font-size: .95rem;
 }
-.remote-note a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.remote-quote a, .remote-note a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 900px) {
   .remote-intro { grid-template-columns: 1.15fr 1fr; }
   .remote-intro img { aspect-ratio: 1; }
@@ -89,6 +90,7 @@ body {
   .remote-logo img { width: min(184px, 54vw); }
   .remote-header span { display: none; }
   .remote-examples { grid-template-columns: 1fr; gap: 32px; }
+  .remote-quote a { display: block; width: fit-content; margin-inline: auto; padding-block: 4px; }
   .remote-examples [data-topic="smart"] { display: block; padding: 0; border: 0; }
   .remote-services h3, .remote-examples [data-topic="smart"] h3 { margin: 16px 0 9px; font-size: 1.35rem; }
   .remote-wrap p { font-size: .95rem; }
