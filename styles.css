@@ -452,8 +452,16 @@ h1 {
   }
 }
 
-#remote h3 a:hover,
-#remote h3 a:focus-visible {
+#servizi h3 a::after {
+  content: "↗";
+  display: inline-block;
+  margin-left: .35em;
+  font: 400 .53em/1 Arial, sans-serif;
+  vertical-align: middle;
+}
+
+#servizi h3 a:hover,
+#servizi h3 a:focus-visible {
   text-decoration: underline;
   text-underline-offset: .12em;
   text-decoration-thickness: 1px;

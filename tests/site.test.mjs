@@ -135,10 +135,10 @@ test("only public website pages include consent-controlled analytics, never a re
 
 test("all seven services show photos, titles and descriptions without category labels", async () => {
   const hashes = {
-    "templates/home.html": "130f1598df7d49f07072538f134ee015ac51aa5d7c0087a5c2702f9cfb560186",
-    "index.html": "3d949bc72602075cf6827d42a0596d5b65d199cfdfe273d87d34673c557d7457",
-    "en/index.html": "776fe53adf54c61fcf51a8a2b100934d7c37e74289d6586cbb059f2e860de067",
-    "sl/index.html": "4cc962719051792c0ff100f6233789c9230419df00f9eddcc278ad3b87d48927",
+    "templates/home.html": "29dd703ad339bd72beea62ecf1e8f623bf1128079f3a0dba2432d2cd308ffa5c",
+    "index.html": "6305f9aa42c6dc34c3ceb3d3fc297e1a2d9125a74c499d0f8832e4304eca7a44",
+    "en/index.html": "4f4f2ad75383befbc707c445a692ec817b3d441011c7ffa06bee690dfa22d856",
+    "sl/index.html": "4b1042d85083e4d1fe4d955de77de826273d33411a024df18b8d1621842e8aef",
   };
   for (const [file, expected] of Object.entries(hashes)) {
     const $ = load((await readFile(file, "utf8")).replace(/\r\n/g, "\n"));
