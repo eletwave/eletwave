@@ -36,8 +36,8 @@ body {
 .remote-rate span { white-space: nowrap; }
 .remote-intro .button { background: white; color: var(--bg); box-shadow: none; }
 .remote-intro .remote-caption { font-size: .82rem; margin-top: 10px; }
-.remote-services, .remote-how { padding-block: clamp(42px, 6vw, 84px); }
 .remote-services {
+  padding-block: clamp(42px, 6vw, 84px);
   background: radial-gradient(ellipse at 2% 0, #def4fc, transparent 36rem),
     radial-gradient(ellipse at 95% 100%, #f6eaf2, transparent 32rem), #f4f7fb;
   color: #071019;
@@ -64,6 +64,8 @@ body {
 .remote-examples [data-topic="smart"] img { aspect-ratio: 1.5; }
 .remote-examples [data-topic="smart"] h3 { margin-top: 0; font-size: clamp(1.6rem, 3vw, 2.35rem); }
 .remote-examples p + p { margin-top: 12px; }
+.remote-services .button { display: flex; width: fit-content; margin: clamp(28px, 4vw, 48px) auto 0; }
+.remote-services .button:hover { outline-color: #30508b; }
 .remote-services .remote-note {
   margin-top: clamp(32px, 4vw, 54px);
   padding-top: 24px;
@@ -71,13 +73,7 @@ body {
   font-size: .95rem;
 }
 .remote-note a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.remote-how { border-bottom: 1px solid var(--line); }
-.remote-how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; list-style: none; padding: 0; margin: 40px 0; counter-reset: step; }
-.remote-how li::before { counter-increment: step; content: "0" counter(step); color: var(--cyan); display: block; padding: 16px 0; border-top: 1px solid var(--line); font-weight: 500; }
-.remote-how h3 { margin-bottom: 12px; font-weight: 500; font-size: 1.25rem; }
-.remote-how li p { color: var(--soft); }
 @media (max-width: 900px) {
-  .remote-how ol { grid-template-columns: auto; gap: 22px; margin-block: 26px; }
   .remote-intro { grid-template-columns: 1.15fr 1fr; }
   .remote-intro img { aspect-ratio: 1; }
   .remote-examples [data-topic="smart"] h3 { font-size: 1.45rem; }
@@ -97,8 +93,6 @@ body {
   .remote-services h3, .remote-examples [data-topic="smart"] h3 { margin: 16px 0 9px; font-size: 1.35rem; }
   .remote-wrap p { font-size: .95rem; }
   .remote-examples img { aspect-ratio: 1.85; }
-  .remote-how li::before { padding: 12px 0; }
-  .remote-how h3 { margin-bottom: 6px; }
 }
 @media (max-width: 520px) {
   .remote-wrap .button { width: 100%; padding-inline: 12px; }

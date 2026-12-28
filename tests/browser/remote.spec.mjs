@@ -12,6 +12,7 @@ for (const width of [320, 390, 1440]) {
     await page.goto("/");
     await page.locator("#remote img").click();
     await expect(page).toHaveURL(/\/assistenza-remota\/$/);
+    await expect(page.locator("main h2")).toHaveText(["Cosa possiamo fare per te"]);
     await expect(page.locator("details, summary, select, form, .remote-examples a, main button")).toHaveCount(0);
     await expect(page.locator(".remote-rate")).toContainText("da 20 €");
     expect((await page.locator("main").innerText()).match(/€/g)).toHaveLength(1);
