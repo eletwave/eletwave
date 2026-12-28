@@ -64,6 +64,7 @@ for (const [lang, route] of Object.entries(routes)) {
     if (!(key in dictionary)) throw new Error(`Missing ${lang} translation: ${key}`);
     $(node).text(dictionary[key]);
   });
+  $("#remote img").attr("alt", dictionary["service.remote.alt"]);
   $(".skip-link").text(ui[lang].skip);
   $(".topbar__menu").attr("aria-label", ui[lang].menu);
   $(".topbar__nav").attr("aria-label", ui[lang].nav);

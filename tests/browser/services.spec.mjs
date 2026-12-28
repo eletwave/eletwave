@@ -1,15 +1,15 @@
 import { test, expect } from "@playwright/test";
 
-const photos = ["eletwave-quadro-elettrico.jpg", "eletwave-fotovoltaico-installazione.jpg", "eletwave-wallbox.jpg", "eletwave-videosorveglianza.jpg", "eletwave-dati-rack.jpg", "eletwave-videocitofonia.jpg"];
+const photos = ["eletwave-quadro-elettrico.jpg", "eletwave-fotovoltaico-installazione.jpg", "eletwave-wallbox.jpg", "eletwave-videosorveglianza.jpg", "eletwave-dati-rack.jpg", "eletwave-videocitofonia.jpg", "eletwave-assistenza-remota.jpg"];
 
 for (const width of [320, 390, 621, 768, 921, 1024, 1440]) {
-  test("original service rows enter from alternating sides " + width, async ({ page }, testInfo) => {
+  test("service rows enter from alternating sides " + width, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const cards = page.locator(".service-card");
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(photos.length);
     await expect(page.locator(".service-chapter, .service-index, .service-gallery, canvas")).toHaveCount(0);
     for (const [index, card] of (await cards.all()).entries()) {
       if (await card.evaluate(el => el.classList.contains("is-pending"))) {
@@ -56,8 +56,8 @@ for (const route of ["/", "/en/", "/sl/"]) {
   test("service photos remain visible without motion " + route, async ({ page }) => {
     await page.goto(route + "#servizi");
     await expect(page.locator(".service-card.is-pending")).toHaveCount(0);
-    await expect(page.locator(".service-card img")).toHaveCount(6);
-    await expect(page.locator(".service-card img[data-i18n-alt]")).toHaveCount(6);
+    await expect(page.locator(".service-card img")).toHaveCount(photos.length);
+    await expect(page.locator(".service-card img[data-i18n-alt]")).toHaveCount(photos.length);
     for (const img of await page.locator(".service-card img[data-i18n-alt]").all()) {
       await expect(img).toHaveAttribute("alt", /.+/);
     }

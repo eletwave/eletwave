@@ -10,7 +10,7 @@ Production: https://www.eletwave.com/
 - script.js: menu, focus and viewport animations.
 - analytics.js and analytics.css: opt-in GA4, minimal consent UI and safe CTA events.
 - styles.css: homepage, shared controls and legal pages.
-- templates/remote.html, remote.css and scripts/build-remote.mjs: remote support page and home callout.
+- templates/remote.html, remote.css and scripts/build-remote.mjs: remote support page.
 - remote-data.js: service IDs, starting prices (EUR, VAT included) and examples shared by the static page and quote.
 - preventivo-data.js: 8 service groups, intent routing and 49 quote branches.
 - preventivo.js and preventivo.css: isolated quote behavior and layout.

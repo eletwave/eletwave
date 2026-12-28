@@ -133,8 +133,8 @@ test("only public website pages include consent-controlled analytics, never a re
   assert.doesNotMatch(source, /\b(?:link_url|form_destination|user_id|user_data)\s*:/);
 });
 
-// Approved publication scope: keep services at the public e565bb6 baseline.
-test("services markup stays identical to the approved public version", async () => {
+// Preserve the six original rows at the e565bb6 baseline when appending remote support.
+test("remote support follows the six unchanged service cards", async () => {
   const hashes = {
     "templates/home.html": "308031cc1c796be8d044b7e072f2e0367d37756badd2f48b63c4acd9e9090e5e",
     "index.html": "439a4f3f795d74f69910d968122768e17aa8f8cfe8e71ed6e0907296e57ef5cf",
@@ -143,6 +143,17 @@ test("services markup stays identical to the approved public version", async () 
   };
   for (const [file, expected] of Object.entries(hashes)) {
     const $ = load((await readFile(file, "utf8")).replace(/\r\n/g, "\n"));
+    const remote = $("#servizi .services-stack > .service-card:last-child#remote");
+    assert.equal(remote.length, 1, file);
+    assert.equal($(".remote-band, section#remote").length, 0);
+    assert.equal(remote.find("a").attr("href"), $(".hero .button--remote").attr("href"));
+    assert.ok($("#territorio .territory__remote").text().trim());
+    assert.match(remote.find("img").attr("src"), /eletwave-assistenza-remota\.jpg$/);
+    const gap = remote[0].prev;
+    assert.equal(gap.type, "text");
+    assert.equal(gap.data.trim(), "");
+    $(gap).remove();
+    remote.remove();
     assert.equal(createHash("sha256").update($.html($("#servizi"))).digest("hex"), expected, file);
     assert.equal($(".service-fragments, .services-grid, script[src*='assets/motion/']").length, 0, file);
   }
